@@ -5,6 +5,35 @@ meeting.
 
 ---
 
+## Run it yourself: notebooks for Kaggle, Colab and a local PC
+Requested by the supervisor · Pushed: Fri 4 Dec
+
+**Done:**
+- New folder [`reproduce/`](reproduce/README.md) with one folder each for Kaggle, Google Colab and a local PC. Each
+  has the same three notebooks:
+  1. Check the results without a GPU (about 15 minutes): the scripts in [`src/`](src/) rebuild every score, table,
+     test and figure from the saved model answers, and each file is compared with the one in the repository
+  2. Quick GPU test (30-40 minutes): Qwen3-1.7B at all five precisions, in free and constrained decoding, 35
+     questions per run, compared answer by answer with the paper's runs
+  3. Full re-run of any part of the study, in seven parts that each fit in one Kaggle session
+- The saved model answers of all 112 runs (`results/raw/`, too large for git) are now the file `raw.zip` of the GitHub
+  release [`answers-v1`](https://github.com/shawalkabirchy/quantization-functional-call/releases/tag/answers-v1)
+- The ten GPTQ and AWQ checkpoints on Hugging Face ([shawalkabir](https://huggingface.co/shawalkabir)) are now
+  public, each with a model card (recipe, scores, license). The Llama ones include Meta's license, Acceptable Use
+  Policy and notice, as the Llama 3.2 license asks. The commits the paper used are unchanged
+- Three rows in [`notes/decisions.md`](notes/decisions.md)
+
+**Result:** anyone can check that the results follow from the code, without a GPU, and run any part of the study
+again with the same checkpoints and package versions. No Hugging Face token is needed except for the Llama models.
+
+**Problem:** at the time of this push the notebooks have not yet run on Kaggle or Colab; that is the next step. The
+route for a Windows PC (Step 1 directly, Steps 2 and 3 in WSL2) can be tested only on Linux on Kaggle, not on a real
+Windows PC.
+
+**Next:** run the three steps on Kaggle and Colab, and fix anything they find.
+
+---
+
 ## Update 15: Experiments frozen; full paper body
 Planned: Mon 23 Nov · Pushed: Sat 21 Nov
 
