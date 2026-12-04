@@ -9,8 +9,9 @@ in results/raw/; the notebooks in reproduce/ do all of this):
 3. Runs the scripts in order: src/score.py on all saved runs, then the tables, the tests, the figures and
    src/final_table.py, and two checks (src/stress_suite.py --check, src/check_scorer.py).
 4. Compares each rebuilt file with the copy: line endings are ignored and results/summary.csv is compared row by row.
-   Figures are compared byte for byte; a figure with other bytes is reported as "redrawn", to be compared by eye,
-   because PNG files can differ between operating systems and library builds.
+   Figures are compared byte for byte, and if the bytes differ, pixel by pixel: PNG files of the same picture can
+   differ between operating systems and library builds (compression, metadata). A figure with other pixels is
+   reported as "redrawn", to be compared by eye.
 Writes the report as Markdown (--report) and JSON (same name, .json). Exit code 0 when every score file and table
 matches and both checks pass.
 """
@@ -129,6 +130,28 @@ def compare_summary(new, old):
         len(before)
 
 
+def compare_figure(new, old):
+    """MATCH: the same file. SAME PICTURE: other file bytes, but every pixel the same. REDRAWN: some pixels differ."""
+    if not new.exists():
+        return "MISSING", "the script did not write this file"
+    if new.read_bytes() == old.read_bytes():
+        return "MATCH", ""
+    import numpy as np
+    from PIL import Image
+    with Image.open(new) as image:
+        rebuilt = np.asarray(image.convert("RGBA"))
+    with Image.open(old) as image:
+        committed = np.asarray(image.convert("RGBA"))
+    if rebuilt.shape != committed.shape:
+        return "REDRAWN", (f"other size: {rebuilt.shape[1]} x {rebuilt.shape[0]} pixels, in the repository "
+                           f"{committed.shape[1]} x {committed.shape[0]}")
+    changed = int((rebuilt != committed).any(axis=-1).sum())
+    if changed == 0:
+        return "SAME PICTURE", "other file bytes, every pixel the same"
+    total = rebuilt.shape[0] * rebuilt.shape[1]
+    return "REDRAWN", f"{changed:,} of {total:,} pixels differ ({100 * changed / total:.2f}%)"
+
+
 def code_version():
     try:
         return subprocess.run(["git", "-C", str(REPO), "log", "-1", "--format=%h %s (%ci)"], capture_output=True,
@@ -206,15 +229,9 @@ def main():
             rows.append({"file": rel, "note": "", "result": result, "detail": detail})
     figures = []
     for rel, title in FIGURES.items():
-        new = REPO / rel
-        if not new.exists():
-            result = "MISSING"
-        elif new.read_bytes() == (expected / rel).read_bytes():
-            result = "MATCH"
-        else:
-            result = "REDRAWN"
-        figures.append({"file": rel, "title": title, "result": result, "committed": str(expected / rel),
-                        "rebuilt": str(new)})
+        result, detail = compare_figure(REPO / rel, expected / rel)
+        figures.append({"file": rel, "title": title, "result": result, "detail": detail,
+                        "committed": str(expected / rel), "rebuilt": str(REPO / rel)})
     problems += [r for r in rows if r["result"] != "MATCH"]
     problems += [f for f in figures if f["result"] == "MISSING"]
     problems += [s for s in ran if not s["ok"]]
@@ -226,8 +243,8 @@ def main():
         headline = (f"**Result: everything matches.** All {len(runs)} score files, all {len(TABLES)} tables and "
                     f"both checks agree with the repository")
         redrawn = sum(f["result"] == "REDRAWN" for f in figures)
-        headline += (f"; {len(figures) - redrawn} of {len(figures)} figures are identical byte for byte"
-                     + (f", and {redrawn} are redrawn (compare them by eye below)." if redrawn else "."))
+        headline += (f"; {len(figures) - redrawn} of {len(figures)} figures have exactly the same pixels"
+                     + (f", and {redrawn} differ in some pixels (compare them by eye below)." if redrawn else "."))
     else:
         headline = f"**Result: {len(problems)} problem(s), listed below.**"
     lines = [
@@ -242,7 +259,8 @@ def main():
         "| File | Result |", "|---|---|",
     ]
     lines += [f"| `{r['file']}`" + (f" ({r['note']})" if r["note"] else "") + f" | {r['result']} |" for r in rows]
-    lines += [f"| `{f['file']}` | {f['result']} |" for f in figures]
+    lines += [f"| `{f['file']}`" + (f" ({f['detail']})" if f["detail"] else "") + f" | {f['result']} |"
+              for f in figures]
     lines += ["", "## Checks", "", "| Check | Result |", "|---|---|"]
     lines += [f"| {s['step'].removeprefix('Check: ')} | {'PASSED' if s['ok'] else 'FAILED'} |" for s in checks]
     lines += ["", "## Steps", "", "| Step | Result | Time (s) |", "|---|---|---:|"]
@@ -259,9 +277,12 @@ def main():
             with open(s["log"], encoding="utf-8", errors="replace") as f:
                 lines += [f"**{s['step']}** (end of `{s['log']}`)", "", "```", "".join(f.readlines()[-20:]).rstrip(),
                           "```", ""]
+    if any(f["result"] == "SAME PICTURE" for f in figures):
+        lines += ["", "SAME PICTURE: the PNG file has other bytes than the one in the repository (compression and "
+                  "metadata depend on the library build and the operating system), but every pixel is the same."]
     if any(f["result"] == "REDRAWN" for f in figures):
-        lines += ["", "A redrawn figure has other bytes than the one in the repository. That happens when the font "
-                  "or image library differs slightly; the numbers behind it are in the tables above."]
+        lines += ["", "REDRAWN: some pixels differ from the figure in the repository. That happens when the font or "
+                  "image library differs slightly; the numbers behind each figure are in the tables above."]
     args.report.write_text("\n".join(lines) + "\n", encoding="utf-8")
     with open(args.report.with_suffix(".json"), "w", encoding="utf-8") as f:
         json.dump({"ok": not problems, "runs": len(runs), "answers": answers, "files": rows, "figures": figures,

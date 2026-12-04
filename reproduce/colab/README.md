@@ -5,7 +5,7 @@ notebook in Colab (it opens a copy; nothing changes on GitHub):
 
 | Step | Open | Runtime | Time |
 |---|---|---|---|
-| 1 · Check the results | [Open in Colab](https://colab.research.google.com/github/shawalkabirchy/quantization-functional-call/blob/main/reproduce/colab/1_check_results.ipynb) | CPU (the default) | about 15 min |
+| 1 · Check the results | [Open in Colab](https://colab.research.google.com/github/shawalkabirchy/quantization-functional-call/blob/main/reproduce/colab/1_check_results.ipynb) | CPU (the default) | about 5-15 min |
 | 2 · Quick GPU test | [Open in Colab](https://colab.research.google.com/github/shawalkabirchy/quantization-functional-call/blob/main/reproduce/colab/2_quick_gpu_test.ipynb) | T4 GPU | 30-40 min |
 | 3 · Full re-run | [Open in Colab](https://colab.research.google.com/github/shawalkabirchy/quantization-functional-call/blob/main/reproduce/colab/3_full_rerun.ipynb) | T4 GPU | 1.5-7 h per part |
 

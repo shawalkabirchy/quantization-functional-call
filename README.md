@@ -5,7 +5,7 @@
 CSE498R Directed Research · Supervisor: Dr. Mohammad Shifat-E-Rabbi
 **Status:** Week 7 of 9 (experiments frozen): quantization sweep, failure classifier, significance tests, constrained runs, the free vs. constrained comparison, the schema-stress results, the 8-bit KV cache (stretch item), the latency benchmark and the accuracy vs. memory and latency figure done; full paper draft written (references still to add) · [Progress log](UPDATES.md) · [Roadmap](ROADMAP.md)
 
-**Run it yourself:** [`reproduce/`](reproduce/README.md) checks every result without a GPU (about 15 minutes) and
+**Run it yourself:** [`reproduce/`](reproduce/README.md) checks every result without a GPU (about 5-15 minutes) and
 runs the experiments again, on Kaggle, on Google Colab or on your own PC.
 
 ---

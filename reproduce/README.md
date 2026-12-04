@@ -14,7 +14,7 @@ differs.
 
 | Step | Notebook | What it shows | GPU | Time |
 |---|---|---|---|---|
-| 1 | `1_check_results.ipynb` | Every score, table, statistical test and figure in the repository follows from the saved model answers and the code in `src/` | no | about 15 min |
+| 1 | `1_check_results.ipynb` | Every score, table, statistical test and figure in the repository follows from the saved model answers and the code in `src/` | no | about 5-15 min |
 | 2 | `2_quick_gpu_test.ipynb` | The pipeline runs on a GPU and gives the paper's answers again: Qwen3-1.7B at all five precisions, free and constrained decoding, 35 questions per run | yes | 30-40 min |
 | 3 | `3_full_rerun.ipynb` | Any part of the study run again with all its questions, next to the paper's results | yes | hours per part, about 30 GPU hours in all |
 
@@ -31,8 +31,9 @@ each fit in one Kaggle session (the table is in the notebook).
 
 ## What to expect
 
-- **Step 1:** every file MATCH, and both checks PASSED. A figure can show as "redrawn" if the image library of the
-  machine differs slightly; it is shown next to the original to compare by eye.
+- **Step 1:** every file MATCH, and both checks PASSED. A figure shows SAME PICTURE when its PNG file has other bytes
+  (compression and metadata differ between operating systems) but every pixel is the same. A figure shows REDRAWN
+  if some pixels differ; it is then shown next to the original to compare by eye.
 - **Steps 2 and 3:** the same prompt for every question (100%), and mostly the same answers. Answers can differ a
   little: the GPU model, the number of questions answered together and library details change the rounding, and
   greedy decoding can then pick another token where two were almost tied. In our own repeat runs on Kaggle's T4s,

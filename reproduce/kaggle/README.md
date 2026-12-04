@@ -6,7 +6,7 @@ internet access, which Kaggle allows only for accounts with a verified phone num
 
 | Step | Notebook | Accelerator | Time |
 |---|---|---|---|
-| 1 · Check the results | [`1_check_results.ipynb`](1_check_results.ipynb) | None | about 15 min |
+| 1 · Check the results | [`1_check_results.ipynb`](1_check_results.ipynb) | None | about 5-15 min |
 | 2 · Quick GPU test | [`2_quick_gpu_test.ipynb`](2_quick_gpu_test.ipynb) | GPU T4 x2 | 30-40 min |
 | 3 · Full re-run | [`3_full_rerun.ipynb`](3_full_rerun.ipynb) | GPU T4 x2 | 1.5-7 h per part |
 

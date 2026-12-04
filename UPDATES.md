@@ -11,7 +11,7 @@ Requested by the supervisor · Pushed: Fri 4 Dec
 **Done:**
 - New folder [`reproduce/`](reproduce/README.md) with one folder each for Kaggle, Google Colab and a local PC. Each
   has the same three notebooks:
-  1. Check the results without a GPU (about 15 minutes): the scripts in [`src/`](src/) rebuild every score, table,
+  1. Check the results without a GPU (about 5-15 minutes): the scripts in [`src/`](src/) rebuild every score, table,
      test and figure from the saved model answers, and each file is compared with the one in the repository
   2. Quick GPU test (30-40 minutes): Qwen3-1.7B at all five precisions, in free and constrained decoding, 35
      questions per run, compared answer by answer with the paper's runs
