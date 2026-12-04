@@ -5,6 +5,9 @@
 CSE498R Directed Research · Supervisor: Dr. Mohammad Shifat-E-Rabbi
 **Status:** Week 7 of 9 (experiments frozen): quantization sweep, failure classifier, significance tests, constrained runs, the free vs. constrained comparison, the schema-stress results, the 8-bit KV cache (stretch item), the latency benchmark and the accuracy vs. memory and latency figure done; full paper draft written (references still to add) · [Progress log](UPDATES.md) · [Roadmap](ROADMAP.md)
 
+**Run it yourself:** [`reproduce/`](reproduce/README.md) checks every result without a GPU (about 15 minutes) and
+runs the experiments again, on Kaggle, on Google Colab or on your own PC.
+
 ---
 
 ## Problem
@@ -76,12 +79,16 @@ final_table/        every score of the project in one place (made by src/final_t
 findings/           main findings and score changes, in one place
 research_questions/ the four research questions and their answers so far
 notebooks/          Kaggle notebooks and analysis
+reproduce/          run it yourself: notebooks for Kaggle, Google Colab and your own PC
 notes/              related work, design decisions
 paper/              paper source (LaTeX)
 docs/               project proposal and roadmap
 ```
 
 ## Running an evaluation
+
+To check the results or run the experiments again, start with [`reproduce/`](reproduce/README.md): its notebooks
+do the steps below for you, on Kaggle, on Google Colab or on your own PC.
 
 GPU runs happen in Kaggle notebooks (see [`notebooks/`](notebooks/)), in a Python 3.11 environment
 with `bfcl-eval==2026.3.23` and vLLM 0.8.5. From the repository root:

@@ -1,0 +1,11 @@
+# Step 1 (check the results, no GPU): the packages the analysis scripts in src/ need.
+# reproduce/tools/helpers.py installs them with uv's --exclude-newer 2026-11-17, so every other package is resolved
+# as it was when the results were made, and a later release cannot change a result.
+bfcl-eval==2026.3.23     # BFCL's questions, answer key and AST checker (src/score.py, src/data.py)
+jsonschema==4.26.0       # schema checks in the failure classes (src/taxonomy.py)
+pyyaml==6.0.3
+matplotlib==3.11.2       # figures (src/figures.py)
+numpy                    # significance tests and bootstrap intervals
+soundfile                # imported by bfcl-eval
+openai>=1.86.0,<2        # the same limits as the vLLM environment of the GPU runs
+pydantic<2.12
