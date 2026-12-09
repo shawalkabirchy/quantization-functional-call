@@ -15,7 +15,7 @@ differs.
 | Step | Notebook | What it shows | GPU | Time |
 |---|---|---|---|---|
 | 1 | `1_check_results.ipynb` | Every score, table, statistical test and figure in the repository follows from the saved model answers and the code in `src/` | no | about 5-15 min |
-| 2 | `2_quick_gpu_test.ipynb` | The pipeline runs on a GPU and gives the paper's answers again: Qwen3-1.7B at all five precisions, free and constrained decoding, 35 questions per run | yes | 30-40 min |
+| 2 | `2_quick_gpu_test.ipynb` | The pipeline runs on a GPU and gives the paper's answers again: Qwen3-1.7B at all five precisions, free and constrained decoding, 35 questions per run | yes | about 20-40 min |
 | 3 | `3_full_rerun.ipynb` | Any part of the study run again with all its questions, next to the paper's results | yes | hours per part, about 30 GPU hours in all |
 
 Start with Step 1, then Step 2. Step 3 is for running more of the study again; it is split into seven parts that

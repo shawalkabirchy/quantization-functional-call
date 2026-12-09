@@ -28,7 +28,12 @@ def read_jsonl(path):
 
 
 def sort_key(run_id):
-    return [ORDER.index(part) if part in ORDER else len(ORDER) for part in run_id.split("_")] + [run_id]
+    """Model, precision, mode order; the name breaks ties. A tuple, so ids with more parts (stress, limit) sort too."""
+    return [ORDER.index(part) if part in ORDER else len(ORDER) for part in run_id.split("_")], run_id
+
+
+def number(value, digits):
+    return "–" if value is None else f"{value:.{digits}f}"
 
 
 def overall(summary_path, run_id):
@@ -99,9 +104,12 @@ def main():
         with open(path, encoding="utf-8") as f, open(saved_path, encoding="utf-8") as g:
             now, paper = json.load(f)["summary"], json.load(g)["summary"]
         for mode in now:
-            latency.append(f"| {path.stem} | {mode} | {now[mode]['output_tokens_per_second']:.1f} | "
-                           f"{paper[mode]['output_tokens_per_second']:.1f} | {now[mode]['first_token_ms_median']:.0f} | "
-                           f"{paper[mode]['first_token_ms_median']:.0f} |")
+            if mode not in paper:
+                continue
+            latency.append(f"| {path.stem} | {mode} | {number(now[mode]['output_tokens_per_second'], 1)} | "
+                           f"{number(paper[mode]['output_tokens_per_second'], 1)} | "
+                           f"{number(now[mode]['first_token_ms_median'], 0)} | "
+                           f"{number(paper[mode]['first_token_ms_median'], 0)} |")
 
     lines = ["# New runs compared with the runs behind the paper", "",
              f"Date: {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC · GPU: {', '.join(sorted(gpus)) or 'unknown'} · "

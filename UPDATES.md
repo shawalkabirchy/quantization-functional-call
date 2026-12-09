@@ -13,7 +13,7 @@ Requested by the supervisor · Pushed: Fri 4 Dec
   has the same three notebooks:
   1. Check the results without a GPU (about 5-15 minutes): the scripts in [`src/`](src/) rebuild every score, table,
      test and figure from the saved model answers, and each file is compared with the one in the repository
-  2. Quick GPU test (30-40 minutes): Qwen3-1.7B at all five precisions, in free and constrained decoding, 35
+  2. Quick GPU test (about 20-40 minutes): Qwen3-1.7B at all five precisions, in free and constrained decoding, 35
      questions per run, compared answer by answer with the paper's runs
   3. Full re-run of any part of the study, in seven parts that each fit in one Kaggle session
 - The saved model answers of all 112 runs (`results/raw/`, too large for git) are now the file `raw.zip` of the GitHub

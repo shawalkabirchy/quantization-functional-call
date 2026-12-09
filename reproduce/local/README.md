@@ -3,7 +3,7 @@
 | Step | Notebook | Needs | Time |
 |---|---|---|---|
 | 1 · Check the results | [`1_check_results.ipynb`](1_check_results.ipynb) | Windows or Linux; no GPU | about 5-15 min |
-| 2 · Quick GPU test | [`2_quick_gpu_test.ipynb`](2_quick_gpu_test.ipynb) | Linux (on Windows: WSL2) and an NVIDIA GPU | 30-40 min on a T4 |
+| 2 · Quick GPU test | [`2_quick_gpu_test.ipynb`](2_quick_gpu_test.ipynb) | Linux (on Windows: WSL2) and an NVIDIA GPU | about 20-40 min on a T4 |
 | 3 · Full re-run | [`3_full_rerun.ipynb`](3_full_rerun.ipynb) | the same as Step 2 | hours per part |
 
 The notebooks work on a copy of the repository in `qfc-work` in your home folder, so your own copy never changes.
