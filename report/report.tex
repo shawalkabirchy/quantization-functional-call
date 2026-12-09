@@ -50,6 +50,15 @@
 \titleformat{\subsection}{\fontsize{14}{17}\selectfont}{\thesubsection}{0.8em}{}
 \titlespacing*{\subsection}{0pt}{10pt}{4pt}
 
+% Figures and tables are numbered through the whole report, so the lists of figures and tables get no gap between
+% chapters (LaTeX adds one by default; depending on the version it comes from \@chapter or from titlesec)
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\@chapter}{\addtocontents{lof}{\protect\addvspace{10\p@}}}{}{}{}
+\patchcmd{\@chapter}{\addtocontents{lot}{\protect\addvspace{10\p@}}}{}{}{}
+\@ifundefined{ttl@tocsep}{}{\renewcommand{\ttl@tocsep}{}}
+\makeatother
+
 % Front-matter titles and lists as in the template's table of contents
 \renewcommand{\contentsname}{TABLE OF CONTENTS}
 \renewcommand{\listfigurename}{LIST OF FIGURES}
@@ -286,26 +295,22 @@ et al.~\cite{wu} study which tool-use decisions flip at 2 to 4 bits. The open-so
 project~\cite{quantcliff} runs three models with and without a JSON-schema grammar and finds that the grammar
 removes all malformed output but leaves task success unchanged in 9 of its 11 configurations.
 
-\textbf{Errors in tool use.} ToolScan~\cite{toolscan} defines error patterns for tool-using models, at full
-precision only.
+\textbf{Errors in tool use.} ToolScan~\cite{toolscan} defines error patterns for tool-using models (full precision).
 
 \textbf{Structured output and constrained decoding.} Format restrictions can lower reasoning
 accuracy~\cite{speakfreely}; JSONSchemaBench~\cite{jsonschemabench} compares constrained-decoding engines on real
 schemas; and Chavan~\cite{chavan} shows for 0.6B--4B models that constrained decoding removes structural failures but
 leaves semantic errors. These studies use full-precision models.
 
-\textbf{Limitations of the existing research.} The following observations have been made after a detailed examination
-of the literature: (i) most studies report aggregate scores, without separating failures in the format from failures
+\textbf{Limitations of the existing research.} A close reading of this literature shows five gaps: (i) most studies report aggregate scores, without separating failures in the format from failures
 in the content; (ii) the clearest report of large drops on BFCL compares a full-precision model and quantized builds
 that run on different serving stacks, so the drop mixes quantization with the software; (iii) constrained decoding
 has been studied at full precision, and the only test of it together with quantization that we found (QuantCliff)
 covers 11 configurations of three models, on 100 BFCL questions and 20 multi-step scenarios, without significance
 tests; (iv) no study that
 we found asks which schema features break first as precision drops; and (v) the quantization of the KV cache has been
-reported only as aggregate scores (ACBench). These
-observations motivated this project: a controlled sweep of small models at the common precisions on the full
-non-live BFCL set, with one serving stack, a failure classifier, paired tests, both decoding modes, a schema-stress
-suite and an 8-bit KV cache.
+reported only as aggregate scores (ACBench). This project was designed to
+address these five gaps (Chapter~\ref{ch:method}).
 
 % ================================================================ Chapter 3
 \chapter{Methodology}\label{ch:method}
@@ -321,27 +326,28 @@ software versions and the GPU type. Fig.~\ref{fig:pipeline} shows the pipeline t
 \centering
 \begin{tikzpicture}[
     node distance=6mm,
-    box/.style={draw, rounded corners=2pt, align=center, font=\small, inner sep=4pt, text width=9cm},
-    side/.style={draw, rounded corners=2pt, align=center, font=\small, inner sep=4pt, text width=3.3cm},
-    abox/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, inner sep=3pt, text width=1.85cm,
-                  minimum height=1.55cm},
+    nohyph/.style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+    box/.style={draw, rounded corners=2pt, align=center, font=\small, inner sep=4pt, text width=10.6cm, nohyph},
+    side/.style={draw, rounded corners=2pt, align=center, font=\small, inner sep=4pt, text width=3.2cm, nohyph},
+    abox/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, inner sep=3pt, text width=2.25cm,
+                  minimum height=1.45cm, nohyph},
     arr/.style={-{Stealth[length=2.2mm]}, thick}]
-  \node[box] (cfg) {\textbf{Configuration} (one file per model and precision)\\
-    model, pinned revision, precision, decoding settings};
-  \node[box, below=of cfg] (ckpt) {\textbf{Checkpoint}\\ FP16 as published; INT8 made and saved first; NF4 applied
-    while loading; GPTQ and AWQ made with GPTQModel and a fixed C4 calibration text};
-  \node[box, below=of ckpt] (run) {\textbf{vLLM 0.8.5 on an NVIDIA T4}\\ free decoding, or constrained decoding with
-    XGrammar (greedy, seed 42, at most 4,096 answer tokens)};
-  \node[side, right=7mm of run] (q) {\textbf{Questions}\\ BFCL: 1,390\\ stress suite: 175};
+  \node[box] (cfg) {\textbf{Configuration}: one file per model and precision\\
+    (model, pinned revision, precision, decoding settings)};
+  \node[box, below=of cfg] (ckpt) {\textbf{Checkpoint}\\ FP16 as published; INT8 made and saved first;\\
+    NF4 applied while loading; GPTQ and AWQ made with\\ GPTQModel and a fixed C4 calibration text};
+  \node[box, below=of ckpt] (run) {\textbf{vLLM 0.8.5 on an NVIDIA T4}\\
+    free decoding, or constrained decoding with XGrammar\\ (greedy, seed 42, at most 4,096 answer tokens)};
+  \node[side, right=6mm of run] (q) {\textbf{Questions}\\ BFCL: 1,390\\ stress suite: 175};
   \node[box, below=of run] (raw) {\textbf{Raw answers}: one JSON array of calls per question};
-  \node[box, below=of raw] (score) {\textbf{Parser} (accepts only the array, repairs nothing) and
-    \textbf{BFCL's AST checker}: a verdict for every question and the accuracy per category};
-  \node[abox, anchor=north west] (a1) at ($(score.south west)+(0.02,-0.8)$) {Failure classes\\ (S1--S2, M1--M5)};
-  \node[abox, right=2.6mm of a1] (a2) {Paired tests (McNemar, Holm, bootstrap)};
-  \node[abox, right=2.6mm of a2] (a3) {Free vs.\ constrained decoding};
-  \node[abox, right=2.6mm of a3] (a4) {Stress suite, KV cache, latency};
+  \node[box, below=of raw] (score) {\textbf{Parser}: accepts only the array and repairs nothing\\
+    \textbf{BFCL's AST checker}: a verdict for every question\\ and the accuracy per category};
+  \node[abox, anchor=north west] (a1) at ($(score.south west)+(0.07,-0.8)$) {Failure classes\\ S1--S2, M1--M5};
+  \node[abox, right=3mm of a1] (a2) {Paired tests\\ McNemar, Holm,\\ bootstrap};
+  \node[abox, right=3mm of a2] (a3) {Free vs.\\ constrained\\ decoding};
+  \node[abox, right=3mm of a3] (a4) {Stress suite,\\ KV cache,\\ latency};
   \node[box, anchor=north] (out) at ($(a1.south west)!0.5!(a4.south east)+(0,-0.8)$) {\textbf{Tables and figures}
-    (\texttt{results/}, \texttt{final\_table/}) and this report};
+    (\texttt{results/}, \texttt{final\_table/})\\ and this report};
   \draw[arr] (cfg) -- (ckpt);
   \draw[arr] (ckpt) -- (run);
   \draw[arr] (q) -- (run);
@@ -452,10 +458,8 @@ There was no lab GPU, so all runs used Kaggle notebooks with two NVIDIA T4 GPUs 
 is split across both.
 
 \subsection{Software tools}
-Every run uses one fixed software stack: the vLLM serving engine 0.8.5 with PyTorch 2.6.0 and Transformers 4.51.3,
-bitsandbytes 0.45.5 for the INT8 and NF4 weights, XGrammar 0.1.18 for constrained decoding, and bfcl-eval
-2026.3.23 for the questions and the checker. GPTQModel 5.7.0 made the GPTQ and AWQ checkpoints in a separate
-environment. Table~\ref{tab:tools} lists each tool, what it does, similar tools, and why it was chosen.
+Every run uses one fixed, pinned software stack. Table~\ref{tab:tools} lists each tool and its version, what it
+does, similar tools, and why it was chosen.
 
 \begin{table}[!htbp]
 \centering
@@ -499,8 +503,7 @@ is downloaded at one fixed commit \\
 
 \subsection{Evaluation runner, prompt and scoring}
 The project's own runner gives the model the functions and asks for a JSON array of calls, using BFCL's default
-prompt wording with only the output format changed. It runs on the vLLM serving engine~\cite{vllm}, version 0.8.5.
-Decoding is greedy (temperature 0, seed 42), with at most 4,096 answer tokens, the same limit as BFCL. Every model and
+prompt wording with only the output format changed, and runs on vLLM~\cite{vllm}. Decoding is greedy (temperature 0, seed 42), with at most 4,096 answer tokens, the same limit as BFCL. Every model and
 precision runs twice: in free decoding, and in constrained decoding with vLLM's guided decoding and the XGrammar
 engine. The schema is built from each question's functions: an array of calls, each naming one of the given
 functions, with its arguments typed as declared and no extra arguments. The prompt is the same in both modes, so the
@@ -574,8 +577,7 @@ weights take after loading, as vLLM reports it.
         hand labels on all 80.
   \item \textbf{Re-scoring:} every Kaggle run was scored again on a PC, with identical results.
   \item \textbf{Reproduction:} all scores, tables and figures were rebuilt from a clean copy of the repository, and
-        every file came out identical. In December the public notebooks repeated this check on Kaggle and on Google
-        Colab, with the same result.
+        every file came out identical (Section~\ref{sec:repro}).
 \end{itemize}
 
 \subsection{Problems met and how they were solved}
@@ -605,7 +607,7 @@ One latency run was slowed down by the GPU. & It was timed again; both timings a
 \end{tabularx}
 \end{table}
 
-\subsection{Reproducibility}
+\subsection{Reproducibility}\label{sec:repro}
 The code, configurations, scores and figures are in the public repository
 \url{https://github.com/shawalkabirchy/quantization-functional-call}; the raw answers of all runs are the file
 \texttt{raw.zip} of its release \texttt{answers-v1}. Its folder \texttt{reproduce/} holds the same three notebooks
