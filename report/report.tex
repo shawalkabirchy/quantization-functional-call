@@ -50,14 +50,6 @@
 \titleformat{\subsection}{\fontsize{14}{17}\selectfont}{\thesubsection}{0.8em}{}
 \titlespacing*{\subsection}{0pt}{10pt}{4pt}
 
-% Figures and tables are numbered through the whole report, so the lists of figures and tables get no gap between
-% chapters (LaTeX adds one by default; depending on the version it comes from \@chapter or from titlesec)
-\usepackage{etoolbox}
-\makeatletter
-\patchcmd{\@chapter}{\addtocontents{lof}{\protect\addvspace{10\p@}}}{}{}{}
-\patchcmd{\@chapter}{\addtocontents{lot}{\protect\addvspace{10\p@}}}{}{}{}
-\@ifundefined{ttl@tocsep}{}{\renewcommand{\ttl@tocsep}{}}
-\makeatother
 
 % Front-matter titles and lists as in the template's table of contents
 \renewcommand{\contentsname}{TABLE OF CONTENTS}
@@ -87,6 +79,18 @@
 \captionsetup{font={small,stretch=1},labelsep=period,justification=centering}
 \captionsetup[table]{name=TABLE,position=top,skip=6pt}
 \captionsetup[figure]{name=Fig.,skip=6pt}
+
+\makeatletter
+% Figures and tables are numbered through the whole report, so the lists of figures and tables get no gap between
+% chapters: the chapter separators that LaTeX writes into these two lists (\addvspace) are skipped when they are read.
+\let\qfc@starttoc\@starttoc
+\renewcommand{\@starttoc}[1]{\begingroup\def\qfc@ext{#1}\def\qfc@toc{toc}%
+  \ifx\qfc@ext\qfc@toc\else\let\addvspace\@gobble\fi\qfc@starttoc{#1}\endgroup}
+% A page that holds only floats starts them at the top of the page, not in the middle
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt plus 1fil}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
 
 \newcommand{\frontchapter}[1]{\chapter*{#1}\addcontentsline{toc}{chapter}{#1}}
 \newcommand{\signline}{\makebox[2.6in]{\dotfill}}
@@ -327,10 +331,10 @@ software versions and the GPU type. Fig.~\ref{fig:pipeline} shows the pipeline t
 \begin{tikzpicture}[
     node distance=6mm,
     nohyph/.style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
-    box/.style={draw, rounded corners=2pt, align=center, font=\small, inner sep=4pt, text width=10.6cm, nohyph},
+    box/.style={draw, rounded corners=2pt, align=center, font=\small, inner sep=4pt, text width=11cm, nohyph},
     side/.style={draw, rounded corners=2pt, align=center, font=\small, inner sep=4pt, text width=3.2cm, nohyph},
-    abox/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, inner sep=3pt, text width=2.25cm,
-                  minimum height=1.45cm, nohyph},
+    abox/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, inner sep=3pt, text width=2.38cm,
+                  minimum height=1.6cm, nohyph},
     arr/.style={-{Stealth[length=2.2mm]}, thick}]
   \node[box] (cfg) {\textbf{Configuration}: one file per model and precision\\
     (model, pinned revision, precision, decoding settings)};
@@ -342,8 +346,8 @@ software versions and the GPU type. Fig.~\ref{fig:pipeline} shows the pipeline t
   \node[box, below=of run] (raw) {\textbf{Raw answers}: one JSON array of calls per question};
   \node[box, below=of raw] (score) {\textbf{Parser}: accepts only the array and repairs nothing\\
     \textbf{BFCL's AST checker}: a verdict for every question\\ and the accuracy per category};
-  \node[abox, anchor=north west] (a1) at ($(score.south west)+(0.07,-0.8)$) {Failure classes\\ S1--S2, M1--M5};
-  \node[abox, right=3mm of a1] (a2) {Paired tests\\ McNemar, Holm,\\ bootstrap};
+  \node[abox, anchor=north west] (a1) at ($(score.south west)+(0,-0.8)$) {Failure classes\\ (syntactic,\\ semantic)};
+  \node[abox, right=3mm of a1] (a2) {Paired\\ significance\\ tests};
   \node[abox, right=3mm of a2] (a3) {Free vs.\\ constrained\\ decoding};
   \node[abox, right=3mm of a3] (a4) {Stress suite,\\ KV cache,\\ latency};
   \node[box, anchor=north] (out) at ($(a1.south west)!0.5!(a4.south east)+(0,-0.8)$) {\textbf{Tables and figures}
