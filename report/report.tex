@@ -14,7 +14,10 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{setspace}
 \onehalfspacing
-\usepackage[skip=10pt plus 2pt]{parskip}
+% Block paragraphs, 10 pt apart, as in the template (set by hand: the parskip package clashes with tocloft)
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{10pt plus 2pt}
+\setlength{\emergencystretch}{1.5em}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tabularx}
@@ -92,8 +95,8 @@
 \vspace{1.6cm}
 {\fontsize{20}{26}\selectfont\bfseries Directed Research\par}
 \vspace{1.4cm}
-{\fontsize{20}{26}\selectfont\bfseries SILENT TOOL-CALL FAILURES:\\[2pt] HOW QUANTIZATION DEGRADES FUNCTION CALLING\\[2pt]
-AND STRUCTURED OUTPUT IN SMALL LLMs\par}
+{\fontsize{20}{26}\selectfont\bfseries SILENT TOOL-CALL FAILURES:\\[2pt] HOW QUANTIZATION DEGRADES\\[2pt]
+FUNCTION CALLING AND\\[2pt] STRUCTURED OUTPUT IN SMALL LLMs\par}
 \vspace{1.8cm}
 {\fontsize{18}{22}\selectfont\bfseries SHAWAL KABIR CHY.\quad ID\# 2131307642\par}
 \vfill
@@ -112,9 +115,10 @@ Degrades Function Calling and Structured Output in Small LLMs'' under the superv
 Shifat-E-Rabbi in partial fulfillment of the requirement for the degree of Bachelors of Science in Engineering and
 has been accepted as satisfactory.
 
-\vspace{1.2cm}
+\vspace{0.8cm}
 \begin{center}
-\fontsize{14}{21}\selectfont
+\singlespacing\setlength{\parskip}{0pt}
+\fontsize{14}{20}\selectfont
 \textbf{Supervisor's Signature}\par
 \vspace{0.9cm}
 \signline\par
@@ -197,9 +201,9 @@ has to be tested on its own, and that a system which uses constrained decoding s
 empty answers.
 
 % ---------------------------------------------------------------- Contents and lists
-{\setlength{\parskip}{0pt}\tableofcontents}
-{\setlength{\parskip}{0pt}\listoffigures}
-{\setlength{\parskip}{0pt}\listoftables}
+{\setlength{\parskip}{0pt}\setstretch{1.1}\tableofcontents}
+{\setlength{\parskip}{0pt}\setstretch{1.1}\listoffigures}
+{\setlength{\parskip}{0pt}\setstretch{1.1}\listoftables}
 
 \clearpage
 \pagenumbering{arabic}
@@ -295,7 +299,8 @@ of the literature: (i) most studies report aggregate scores, without separating 
 in the content; (ii) the clearest report of large drops on BFCL compares a full-precision model and quantized builds
 that run on different serving stacks, so the drop mixes quantization with the software; (iii) constrained decoding
 has been studied at full precision, and the only test of it together with quantization that we found (QuantCliff)
-covers 11 configurations of three models and 20 multi-step scenarios, without significance tests; (iv) no study that
+covers 11 configurations of three models, on 100 BFCL questions and 20 multi-step scenarios, without significance
+tests; (iv) no study that
 we found asks which schema features break first as precision drops; and (v) the quantization of the KV cache has been
 reported only as aggregate scores (ACBench). These
 observations motivated this project: a controlled sweep of small models at the common precisions on the full
@@ -327,7 +332,7 @@ software versions and the GPU type. Fig.~\ref{fig:pipeline} shows the pipeline t
     while loading; GPTQ and AWQ made with GPTQModel and a fixed C4 calibration text};
   \node[box, below=of ckpt] (run) {\textbf{vLLM 0.8.5 on an NVIDIA T4}\\ free decoding, or constrained decoding with
     XGrammar (greedy, seed 42, at most 4,096 answer tokens)};
-  \node[side, right=7mm of run] (q) {\textbf{Questions}\\ BFCL non-live (1,390)\\ stress suite (175)};
+  \node[side, right=7mm of run] (q) {\textbf{Questions}\\ BFCL: 1,390\\ stress suite: 175};
   \node[box, below=of run] (raw) {\textbf{Raw answers}: one JSON array of calls per question};
   \node[box, below=of raw] (score) {\textbf{Parser} (accepts only the array, repairs nothing) and
     \textbf{BFCL's AST checker}: a verdict for every question and the accuracy per category};
@@ -389,7 +394,7 @@ To see which schema features break first (RQ4), the project built its own suite 
 
 \begin{table}[!htbp]
 \centering
-\caption{THE SEVEN GROUPS OF THE SCHEMA-STRESS SUITE (25 QUESTIONS EACH)}\label{tab:stress-groups}
+\caption[THE SEVEN GROUPS OF THE SCHEMA-STRESS SUITE]{THE SEVEN GROUPS OF THE SCHEMA-STRESS SUITE (25 QUESTIONS EACH)}\label{tab:stress-groups}
 \small
 \begin{tabularx}{\linewidth}{@{}l L@{}}
 \toprule
@@ -447,7 +452,10 @@ There was no lab GPU, so all runs used Kaggle notebooks with two NVIDIA T4 GPUs 
 is split across both.
 
 \subsection{Software tools}
-Table~\ref{tab:tools} lists the software and hardware tools of the project, as the template asks.
+Every run uses one fixed software stack: the vLLM serving engine 0.8.5 with PyTorch 2.6.0 and Transformers 4.51.3,
+bitsandbytes 0.45.5 for the INT8 and NF4 weights, XGrammar 0.1.18 for constrained decoding, and bfcl-eval
+2026.3.23 for the questions and the checker. GPTQModel 5.7.0 made the GPTQ and AWQ checkpoints in a separate
+environment. Table~\ref{tab:tools} lists each tool, what it does, similar tools, and why it was chosen.
 
 \begin{table}[!htbp]
 \centering
@@ -611,9 +619,9 @@ the same verdict. The third runs any part of the study again with all its questi
 \chapter{Investigation/Experiment, Result, Analysis and Discussion}\label{ch:results}
 
 \section{Experiments Performed}
-Five variables were studied: the model (five), the precision of the weights (five), the decoding mode (free or
-constrained), the precision of the KV cache (16 or 8 bits, for the FP16 weights) and, for speed, the batch size (the
-main runs answer in batches, the latency runs one question at a time). In all, 110 runs were scored: 50 on BFCL, 50
+Four variables were studied: the model (five), the precision of the weights (five), the decoding mode (free or
+constrained) and the precision of the KV cache (16 or 8 bits, for the FP16 weights). The accuracy runs answer the
+questions in batches; speed and memory were measured one question at a time. In all, 110 runs were scored: 50 on BFCL, 50
 on the schema-stress suite and 10 with the 8-bit KV cache, plus the latency benchmark of all 30 settings. All GPU work
 ran in Kaggle notebooks; the compute log records about 44 GPU hours for the study, and about one more hour in
 December for testing the notebooks; a few of its entries are estimates. Long runs were saved as background jobs
@@ -702,7 +710,8 @@ Llama-3.2-3B & 71.04 & 69.42 & 65.96 & 64.71 & 68.98 \\
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.85\linewidth]{penalty_by_size_free.png}
-\caption{Change in Overall accuracy from FP16, free decoding, models smallest first, with bootstrap 95\% intervals.
+\caption[Change in Overall accuracy from FP16, free decoding]{Change in Overall accuracy from FP16, free decoding,
+models smallest first, with bootstrap 95\% intervals.
 Striped bars are not significant.}\label{fig:penalty}
 \end{figure}
 
@@ -723,7 +732,8 @@ error hides any content error in the same answer; the constrained runs (RQ3) sho
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.85\linewidth]{taxonomy_free.png}
-\caption{Failure classes for every model and precision, free decoding (out of 1,390 answers).}\label{fig:taxonomy}
+\caption[Failure classes for every model and precision, free decoding]{Failure classes for every model and
+precision, free decoding (out of 1,390 answers).}\label{fig:taxonomy}
 \end{figure}
 
 \section{RQ3: How Much Does Constrained Decoding Remove?}
@@ -737,7 +747,8 @@ seven significant free losses.
 
 \begin{table}[!htbp]
 \centering
-\caption{THE SEVEN SIGNIFICANT LOSSES WITH FREE DECODING, AND WHAT THE CONSTRAINT DOES TO THEM}\label{tab:losses}
+\caption[THE SIGNIFICANT LOSSES AND THE CONSTRAINT]{THE SEVEN SIGNIFICANT LOSSES WITH FREE DECODING, AND WHAT THE
+CONSTRAINT DOES TO THEM}\label{tab:losses}
 \small
 \begin{tabular}{@{}lrrr@{}}
 \toprule
@@ -771,8 +782,8 @@ constraint now shows. Under the constraint, 8 of the 20 changes from FP16 are si
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.85\linewidth]{constrained_gap.png}
-\caption{Change from FP16 with free decoding (open circles) and constrained decoding (filled circles), models
-smallest first.}\label{fig:gap}
+\caption[Change from FP16 with free and constrained decoding]{Change from FP16 with free decoding (open circles)
+and constrained decoding (filled circles), models smallest first.}\label{fig:gap}
 \end{figure}
 
 \section{RQ4: Which Schema Features Break First?}
@@ -781,7 +792,8 @@ and it is a format error only.}
 
 \begin{table}[!htbp]
 \centering
-\caption{QWEN3-4B ON OBJECTS NESTED THREE LEVELS DEEP: CORRECT ANSWERS OUT OF 6}\label{tab:nested}
+\caption[QWEN3-4B ON OBJECTS NESTED THREE LEVELS DEEP]{QWEN3-4B ON OBJECTS NESTED THREE LEVELS DEEP: CORRECT
+ANSWERS OUT OF 6}\label{tab:nested}
 \small
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
@@ -816,7 +828,8 @@ slower, most likely because the T4 has no hardware for 8-bit floating point.
 
 \begin{table}[!htbp]
 \centering
-\caption{OVERALL ACCURACY (\%) WITH A 16-BIT AND AN 8-BIT KV CACHE (SAME FP16 WEIGHTS, FREE DECODING)}\label{tab:kv}
+\caption[ACCURACY WITH A 16-BIT AND AN 8-BIT KV CACHE]{OVERALL ACCURACY (\%) WITH A 16-BIT AND AN 8-BIT KV CACHE
+(SAME FP16 WEIGHTS, FREE DECODING)}\label{tab:kv}
 \small
 \begin{tabular}{@{}lrrr@{}}
 \toprule
@@ -844,7 +857,8 @@ list.
 
 \begin{table}[!htbp]
 \centering
-\caption{MEMORY FOR THE WEIGHTS AND WRITING SPEED AT BATCH SIZE 1 (FREE DECODING)}\label{tab:speed}
+\caption[MEMORY AND WRITING SPEED AT BATCH SIZE 1]{MEMORY FOR THE WEIGHTS AND WRITING SPEED AT BATCH SIZE 1
+(FREE DECODING)}\label{tab:speed}
 \small
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
@@ -877,7 +891,8 @@ timing is a single run on a Kaggle GPU; one run (Llama-3.2-3B in FP16) was slowe
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.95\linewidth]{accuracy_memory_latency.png}
-\caption{Overall accuracy against the memory of the weights (left) and the median time for a whole answer at batch
+\caption[Accuracy against memory and against the time for a whole answer]{Overall accuracy against the memory of
+the weights (left) and the median time for a whole answer at batch
 size 1 (right), free decoding (top) and constrained decoding (bottom). The line is the Pareto frontier: no other
 point is both smaller (or faster) and more accurate.}\label{fig:tradeoff}
 \end{figure}
@@ -944,7 +959,7 @@ The project delivered:
         file for every model and precision, the Kaggle notebooks of the runs with their outputs, and a progress log,
         roadmap and decision log;
   \item scores and run records for all 110 runs, summary tables, statistical tests, failure classes, latency files
-        and six figures, and the raw answers as the file \texttt{raw.zip} of the release \texttt{answers-v1};
+        and six figures; the raw answers are in the release \texttt{answers-v1} (the file \texttt{raw.zip});
   \item the schema-stress suite: 175 questions with answer keys and a generator script;
   \item folders for the supervisor: \texttt{findings/}, \texttt{research\_questions/} and \texttt{final\_table/}
         (every score of the project in one place);
@@ -980,7 +995,7 @@ cache are natural next steps. The final paper and the v1.0 release of the reposi
 
 % ================================================================ References (IEEE, in order of first citation)
 \begin{thebibliography}{99}
-\setlength{\itemsep}{2pt}
+\small\raggedright\setlength{\itemsep}{2pt}
 \bibitem{gptq} E.~Frantar, S.~Ashkboos, T.~Hoefler and D.~Alistarh, ``GPTQ: Accurate Post-Training Quantization for
   Generative Pre-trained Transformers,'' in \emph{International Conference on Learning Representations (ICLR)}, 2023.
   arXiv:2210.17323.
