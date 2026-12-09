@@ -18,6 +18,8 @@
 \usepackage[table]{xcolor}
 \usepackage[most]{tcolorbox}
 \usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Silent Tool-Call Failures: How Quantization Degrades Function Calling and Structured Output in
+  Small LLMs (CSE498R Project Report)}, pdfauthor={Shawal Kabir Chy.}}
 
 \graphicspath{{figures/}{../results/figures/}}
 \captionsetup{font=small,labelfont=bf}
@@ -88,7 +90,7 @@ weights gives the best balance of accuracy, memory and speed.
 \end{tcolorbox}
 
 \newpage
-\tableofcontents
+{\small\setlength{\parskip}{0pt}\tableofcontents}
 \newpage
 
 % ---------------------------------------------------------------- 1 Introduction
@@ -657,6 +659,8 @@ estimates. Long runs were saved as background jobs (``Save \& Run All'') and spl
 interrupted session could not lose all the work.
 
 \subsection{Challenges and how they were solved}
+Table~\ref{tab:challenges} lists the main problems met during the project and how each one was solved.
+
 \begin{table}[!htbp]
 \centering
 \caption{Main problems met during the project}\label{tab:challenges}
@@ -740,7 +744,7 @@ decoding together with the 8-bit KV cache are natural next steps.
 
 % ---------------------------------------------------------------- References
 \begin{thebibliography}{99}
-\footnotesize
+\footnotesize\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
 \bibitem{bfcl} S.~G. Patil, H.~Mao, F.~Yan, C.~C.-J. Ji, V.~Suresh, I.~Stoica and J.~E. Gonzalez, ``The Berkeley
   Function Calling Leaderboard (BFCL): From Tool Use to Agentic Evaluation of Large Language Models,'' in
   \emph{Proc.\ 42nd International Conference on Machine Learning (ICML)}, PMLR 267, pp.~48371--48392, 2025.
@@ -798,7 +802,7 @@ decoding together with the 8-bit KV cache are natural next steps.
 
 \section{The project updates}\label{app:updates}
 \begin{center}
-\small
+\footnotesize
 \begin{tabularx}{\linewidth}{@{}l l L@{}}
 \toprule
 Update & Planned & Work \\
@@ -821,8 +825,8 @@ Update & Planned & Work \\
 16 & Wed 25 Nov & Full paper draft to the supervisor (planned) \\
 17 & Mon 30 Nov & Revisions from the supervisor's feedback; release preparation (planned) \\
 18 & Wed 2 Dec  & Final paper; public release v1.0 (planned) \\
-+  & Fri 4 Dec  & Added at the supervisor's request: notebooks to check and re-run the study on Kaggle, Colab or a
-local PC; saved answers and checkpoints made public \\
++  & Fri 4 Dec  & At the supervisor's request: notebooks to check and re-run the study; answers and checkpoints made
+public \\
 \bottomrule
 \end{tabularx}
 \end{center}
