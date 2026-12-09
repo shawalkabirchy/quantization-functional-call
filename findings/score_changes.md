@@ -1,6 +1,6 @@
 # Score Changes
 
-How the scores change with precision and decoding mode, in one place. **State:** after Update 13 (Sat 21 Nov 2026).
+How the scores change with precision and decoding mode, in one place. **State:** final results (the experiments were frozen after Update 13, 22 Nov 2026).
 
 Score = BFCL's Non-Live Overall accuracy (%) on the 1,390 `non_live` questions. Change = quantized minus FP16 of the
 same model in the same decoding mode, in points. **Bold** = significant (McNemar's exact test on the 1,150 AST

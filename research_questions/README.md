@@ -1,9 +1,9 @@
 # Research Questions and Answers
 
-The four research questions of the project and the answers we have so far.
+The four research questions of the project and their answers.
 
-**State:** after Update 13 (Sat 21 Nov 2026). RQ1 to RQ4 all have answers from finished runs. The answers may still
-be refined before the final paper (Update 18). Main findings in one list: [`findings/`](../findings/README.md).
+**State:** final results (the experiments were frozen after Update 13, 22 Nov 2026). RQ1 to RQ4 all have answers from
+finished runs; the final paper may word them differently. Main findings in one list: [`findings/`](../findings/README.md).
 
 **Setup in short:** 5 models (Qwen3-1.7B, 4B, 8B; Llama-3.2-1B, 3B-Instruct) × 5 precisions (FP16, INT8, NF4,
 GPTQ, AWQ) × 2 decoding modes (free, JSON-schema-constrained), on the 1,390 BFCL `non_live` questions and on our

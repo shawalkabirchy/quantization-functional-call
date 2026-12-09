@@ -3,7 +3,7 @@
 **How Quantization Degrades Function Calling and Structured Output in Small LLMs**
 
 CSE498R Directed Research · Supervisor: Dr. Mohammad Shifat-E-Rabbi
-**Status:** Week 7 of 9 (experiments frozen): quantization sweep, failure classifier, significance tests, constrained runs, the free vs. constrained comparison, the schema-stress results, the 8-bit KV cache (stretch item), the latency benchmark and the accuracy vs. memory and latency figure done; full paper draft written (references still to add) · [Progress log](UPDATES.md) · [Roadmap](ROADMAP.md)
+**Status:** research complete. All experiments are finished and frozen (22 Nov): quantization sweep, failure classifier, significance tests, constrained runs, the free vs. constrained comparison, the schema-stress results, the 8-bit KV cache (stretch item), the latency benchmark and the accuracy vs. memory and latency figure. Notebooks to check and re-run everything on Kaggle, Colab or a local PC were added and tested in December. The paper draft is written; its references and final revisions are still to come · [Progress log](UPDATES.md) · [Roadmap](ROADMAP.md)
 
 **Run it yourself:** [`reproduce/`](reproduce/README.md) checks every result without a GPU (about 5-15 minutes) and
 runs the experiments again, on Kaggle, on Google Colab or on your own PC.
@@ -91,7 +91,12 @@ To check the results or run the experiments again, start with [`reproduce/`](rep
 do the steps below for you, on Kaggle, on Google Colab or on your own PC.
 
 GPU runs happen in Kaggle notebooks (see [`notebooks/`](notebooks/)), in a Python 3.11 environment
-with `bfcl-eval==2026.3.23` and vLLM 0.8.5. From the repository root:
+with `bfcl-eval==2026.3.23` and vLLM 0.8.5. The exact package versions are in
+[`results/meta/requirements-freeze_update13_A.txt`](results/meta/requirements-freeze_update13_A.txt) (the last GPU
+runs) and [`reproduce/tools/requirements-check.txt`](reproduce/tools/requirements-check.txt) (the analysis, no GPU).
+The saved model answers (`results/raw/`) are the file `raw.zip` of the release
+[`answers-v1`](https://github.com/shawalkabirchy/quantization-functional-call/releases/tag/answers-v1). From the
+repository root:
 
 ```
 python src/run_eval.py --config configs/qwen3-4b_fp16.yaml --mode free   # raw answers -> results/raw/

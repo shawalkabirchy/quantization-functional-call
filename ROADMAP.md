@@ -26,8 +26,8 @@ Full plan: [`docs/roadmap.tex`](docs/roadmap.tex)
 - [x] **Update 10 (Wed 4 Nov):** **headline result**: how much of the quantization penalty constrained decoding removes (pushed Thu 5 Nov)
 
 ## Week 6 (8-14 Nov): Schema-stress suite
-- [x] **Update 11 (Mon 9 Nov):** stress suite v1 (~150 cases, 6 failure classes); Introduction drafted (175 questions: 6 groups of 25 and a control group of 25)
-- [x] **Update 12 (Wed 11 Nov):** stress-suite results by failure class; Related Work section
+- [x] **Update 11 (Mon 9 Nov):** stress suite v1 (~150 cases, 6 failure classes); Introduction drafted (175 questions: 6 groups of 25 and a control group of 25; pushed Fri 6 Nov)
+- [x] **Update 12 (Wed 11 Nov):** stress-suite results by failure class; Related Work section (pushed Tue 10 Nov)
 
 ## Week 7 (15-21 Nov): Stretch item and accuracy per gigabyte
 - [x] **Update 13 (Mon 16 Nov):** one stretch item; latency benchmark (stretch item: 8-bit KV cache; pushed Sat 21 Nov)
@@ -40,3 +40,6 @@ Full plan: [`docs/roadmap.tex`](docs/roadmap.tex)
 ## Week 9 (29 Nov - 2 Dec): Revisions and release
 - [ ] **Update 17 (Mon 30 Nov):** revisions from supervisor feedback; release preparation
 - [ ] **Update 18 (Wed 2 Dec):** final paper submitted; public release v1.0 (code, results, stress suite, reproduction steps)
+
+## Added at the supervisor's request
+- [x] **Run it yourself:** notebooks to check and re-run the study on Kaggle, Google Colab or a local PC ([`reproduce/`](reproduce/README.md)); saved model answers as a release file; GPTQ and AWQ checkpoints public on Hugging Face (pushed Fri 4 Dec, tested 4-9 Dec)

@@ -1,8 +1,9 @@
 # Findings
 
-The main results of the project so far, in one place.
+The main results of the project, in one place.
 
-**State:** after Update 14 (Sat 21 Nov 2026). Every number comes from the files in [`results/`](../results/),
+**State:** final results: the experiments were frozen after Update 13 (22 Nov 2026), and this page was last
+updated with Update 14 (Sat 21 Nov 2026). Every number comes from the files in [`results/`](../results/),
 linked under each finding. Full score tables: [`score_changes.md`](score_changes.md). Answers to the four research
 questions: [`research_questions/`](../research_questions/README.md).
 
