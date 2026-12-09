@@ -5,6 +5,24 @@ meeting.
 
 ---
 
+## Project report
+Written for the supervisor · Pushed: Wed 9 Dec
+
+**Done:**
+- The project report, [`report/report.pdf`](report/report.pdf) (35 pages; LaTeX source
+  [`report/report.tex`](report/report.tex)), in the format of the department's CSE498R report template: cover,
+  approval (supervisor and chairman), declaration, acknowledgements, abstract, contents, five chapters and IEEE
+  references. It covers the whole project in one document: the background and related work, the system design, tools
+  and implementation (with the problems met and how they were solved), the results for RQ1-RQ4, the 8-bit KV cache,
+  memory and speed, the discussion, the timeline, the limitations and future improvement
+- Every number in the report checked against [`results/`](results/) and [`final_table/`](final_table/README.md), and
+  every reference against its source (9 Dec)
+- The December test runs added to [`notes/compute_log.md`](notes/compute_log.md)
+
+**Next:** the final paper and the v1.0 release.
+
+---
+
 ## Run it yourself: notebooks for Kaggle, Colab and a local PC
 Requested by the supervisor · Pushed: Fri 4 Dec · Test results added: Wed 9 Dec
 

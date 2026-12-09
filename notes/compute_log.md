@@ -24,3 +24,7 @@ is attached, not only the time the GPU is busy.
 | 2026-11-16 | Update 13: 8-bit KV cache and latency, part A (Qwen3-1.7B, Llama-3.2-1B, Llama-3.2-3B): KV-cache check, 6 KV-cache runs (1,390 and 175 questions), latency for 18 configs; INT8 made again, GPTQ and AWQ downloaded | T4 ×2 (one used) | 2.1 | Save & Run All, 17:41-19:49 UTC |
 | 2026-11-16 | Update 13: part B (Qwen3-4B, Qwen3-8B): KV-cache check, 4 KV-cache runs, latency for 12 configs | T4 ×2 (both for FP16 Qwen3-8B, one for the others) | 2.4 | Save & Run All, 20:21-22:45 UTC |
 | 2026-11-21 | Update 13: Llama-3.2-3B FP16 and FP16 with the 8-bit KV cache timed again (latency only) | T4 ×2 (one used) | ≥0.2 | Save & Run All; the runs took 15:45-15:58 UTC, plus the installation before (not recorded) |
+| 2026-12-04 | Run it yourself: Step 1 (check the results), twice | CPU only | 0 | No GPU quota used |
+| 2026-12-04 | Run it yourself: Step 2 (quick GPU test: Qwen3-1.7B, 10 runs of 35 questions) | T4 ×2 (one used) | 0.33 | 1,181 s of GPU quota |
+| 2026-12-04 | Run it yourself: test of the local notebooks, stopped after 2 minutes by an error in the test notebook | T4 ×2 | ~0.03 | Not a run of the study |
+| 2026-12-09 | Run it yourself: test of the local notebooks, twice (before and after a fix in `reproduce/tools/compare_runs.py`) | T4 ×2 (one used) | 0.58 | 2,091 s of GPU quota for both |

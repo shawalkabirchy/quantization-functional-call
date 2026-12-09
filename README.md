@@ -5,6 +5,8 @@
 CSE498R Directed Research · Supervisor: Dr. Mohammad Shifat-E-Rabbi
 **Status:** research complete. All experiments are finished and frozen (22 Nov): quantization sweep, failure classifier, significance tests, constrained runs, the free vs. constrained comparison, the schema-stress results, the 8-bit KV cache (stretch item), the latency benchmark and the accuracy vs. memory and latency figure. Notebooks to check and re-run everything on Kaggle, Colab or a local PC were added and tested in December. The paper draft is written; its references and final revisions are still to come · [Progress log](UPDATES.md) · [Roadmap](ROADMAP.md)
 
+**Project report:** [`report/report.pdf`](report/report.pdf), the whole project in one document.
+
 **Run it yourself:** [`reproduce/`](reproduce/README.md) checks every result without a GPU (about 5-15 minutes) and
 runs the experiments again, on Kaggle, on Google Colab or on your own PC.
 
@@ -82,6 +84,7 @@ notebooks/          Kaggle notebooks and analysis
 reproduce/          run it yourself: notebooks for Kaggle, Google Colab and your own PC
 notes/              related work, design decisions
 paper/              paper source (LaTeX)
+report/             the project report for the supervisor (LaTeX source and PDF)
 docs/               project proposal and roadmap
 ```
 
