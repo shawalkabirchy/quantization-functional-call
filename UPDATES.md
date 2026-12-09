@@ -6,7 +6,7 @@ meeting.
 ---
 
 ## Run it yourself: notebooks for Kaggle, Colab and a local PC
-Requested by the supervisor · Pushed: Fri 4 Dec
+Requested by the supervisor · Pushed: Fri 4 Dec · Test results added: Wed 9 Dec
 
 **Done:**
 - New folder [`reproduce/`](reproduce/README.md) with one folder each for Kaggle, Google Colab and a local PC. Each
@@ -26,11 +26,20 @@ Requested by the supervisor · Pushed: Fri 4 Dec
 **Result:** anyone can check that the results follow from the code, without a GPU, and run any part of the study
 again with the same checkpoints and package versions. No Hugging Face token is needed except for the Llama models.
 
-**Problem:** at the time of this push the notebooks have not yet run on Kaggle or Colab; that is the next step. The
-route for a Windows PC (Step 1 directly, Steps 2 and 3 in WSL2) can be tested only on Linux on Kaggle, not on a real
-Windows PC.
+**Tested (4-9 Dec):**
+- Step 1 on Kaggle and on Colab: everything matches (all 112 score files, all 24 tables, both checks). The six figures
+  have exactly the same pixels; only their PNG bytes differ between Windows, where they were drawn, and Linux, so the
+  check now compares pixels
+- Step 2 on Kaggle (T4 x2, 20 minutes): 10 of 10 runs; the same prompt for 350 of 350 answers, the same answer word for
+  word for 342 (98%), the same verdict for 344 (98%). GPTQ and AWQ were downloaded from the public repositories
+  without a token
+- The local notebooks, run on a Kaggle T4 as if on a PC: Step 3 on 2 questions per category (FP16, GPTQ and the 8-bit
+  KV cache; BFCL, stress suite and latency) finished 9 of 9 runs; started again, it skipped all 9 as already done,
+  and the repository folder stayed unchanged. This test found one bug (sorting stress-suite runs in the comparison),
+  now fixed
 
-**Next:** run the three steps on Kaggle and Colab, and fix anything they find.
+**Problem:** not tested on a real Windows PC or in WSL2, only on Linux. Steps 2 and 3 were not run on Colab (they need
+a free Colab GPU), and the full re-run with all questions was not run again.
 
 ---
 
