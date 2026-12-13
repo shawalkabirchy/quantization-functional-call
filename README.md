@@ -1,9 +1,11 @@
 # Silent Tool-Call Failures
 
-**How Quantization Degrades Function Calling and Structured Output in Small LLMs**
+**How Quantization Changes Function Calling and Structured Output in Small LLMs**
 
 CSE498R Directed Research · Supervisor: Dr. Mohammad Shifat-E-Rabbi
-**Status:** research complete. All experiments are finished and frozen (22 Nov): quantization sweep, failure classifier, significance tests, constrained runs, the free vs. constrained comparison, the schema-stress results, the 8-bit KV cache (stretch item), the latency benchmark and the accuracy vs. memory and latency figure. Notebooks to check and re-run everything on Kaggle, Colab or a local PC were added and tested in December. The paper draft is written; its references and final revisions are still to come · [Progress log](UPDATES.md) · [Roadmap](ROADMAP.md)
+**Status:** research complete. All experiments are finished and frozen (22 Nov): quantization sweep, failure classifier, significance tests, constrained runs, the free vs. constrained comparison, the schema-stress results, the 8-bit KV cache (stretch item), the latency benchmark and the accuracy vs. memory and latency figure. Notebooks to check and re-run everything on Kaggle, Colab or a local PC were added and tested in December. The paper is written and checked ([`paper/paper.pdf`](paper/paper.pdf)); revisions after the supervisor's feedback and the v1.0 release are still to come · [Progress log](UPDATES.md) · [Roadmap](ROADMAP.md)
+
+**Paper:** [`paper/paper.pdf`](paper/paper.pdf), the results in the IEEE conference format.
 
 **Project report:** [`report/report.pdf`](report/report.pdf), the whole project in one document.
 
@@ -83,7 +85,7 @@ research_questions/ the four research questions and their answers so far
 notebooks/          Kaggle notebooks and analysis
 reproduce/          run it yourself: notebooks for Kaggle, Google Colab and your own PC
 notes/              related work, design decisions
-paper/              paper source (LaTeX)
+paper/              the paper (LaTeX source, references and PDF)
 report/             the project report for the supervisor (LaTeX source and PDF)
 docs/               project proposal and roadmap
 ```

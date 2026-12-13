@@ -5,6 +5,33 @@ meeting.
 
 ---
 
+## Update 16: The paper
+Planned: Wed 25 Nov · Pushed: Sun 13 Dec
+
+**Done:**
+- The paper, [`paper/paper.pdf`](paper/paper.pdf) (8 pages, IEEE conference format; source
+  [`paper/main.tex`](paper/main.tex), references [`paper/refs.bib`](paper/refs.bib), build notes in
+  [`paper/README.md`](paper/README.md)), with Dr. Mohammad Shifat-E-Rabbi as co-author
+- New title: "How Quantization *Changes* Function Calling ..." instead of "Degrades", because the small models move in
+  both directions (Llama-3.2-3B gains up to 28 points with free decoding)
+- 35 references as BibTeX, each checked against its source. Related Work now includes three NeurIPS 2026 workshop
+  papers that also use BFCL (Roshaan et al., Singh, Ponrajan et al.); the Results compare our missed calls of
+  Qwen3-1.7B at NF4 with those of Roshaan et al.
+- Every number checked again against [`results/`](results/) and [`final_table/`](final_table/README.md) (13 Dec).
+  Sentences that said more than the numbers were fixed: the constraint removes "most or all" of three losses (one of
+  them only 68%); the best trade-off is Qwen3-4B with GPTQ or AWQ (NF4 is more than two points behind); the speed
+  ratios are for free decoding
+- Compiled on Kaggle (CPU only): no errors, no undefined references or citations
+
+**Result:** the paper is complete and every number in it can be traced to a file in the repository.
+
+**Problem:** for the three workshop papers only their abstracts were available, so the paper cites only what the
+abstracts say.
+
+**Next:** revisions after the supervisor's feedback (Update 17), then the v1.0 release (Update 18).
+
+---
+
 ## Project report
 Written for the supervisor · Pushed: Wed 9 Dec
 

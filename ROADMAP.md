@@ -35,7 +35,7 @@ Full plan: [`docs/roadmap.tex`](docs/roadmap.tex)
 
 ## Week 8 (22-28 Nov): Freeze and full draft
 - [x] **Update 15 (Mon 23 Nov):** experiments frozen (22 Nov); all figures final; Results, Discussion, Limitations (pushed Sat 21 Nov)
-- [ ] **Update 16 (Wed 25 Nov):** full paper draft to supervisor
+- [x] **Update 16 (Wed 25 Nov):** full paper draft to supervisor (paper finished and checked; pushed Sun 13 Dec)
 
 ## Week 9 (29 Nov - 2 Dec): Revisions and release
 - [ ] **Update 17 (Mon 30 Nov):** revisions from supervisor feedback; release preparation
