@@ -25,7 +25,8 @@ and the notebooks in [`reproduce/`](../reproduce/README.md) rebuild all of them.
 
 ## Building the PDF
 
-From this folder: `pdflatex report` three times (the later runs fill in the contents, the lists and the references).
+From this folder: `xelatex report` three times (the later runs fill in the contents, the lists and the references).
+The report uses the template's font, Times New Roman, so it needs XeLaTeX (not pdfLaTeX) and that font installed.
 The NSU logo is read from [`figures/`](figures/) and the result figures from [`../results/figures/`](../results/figures/).
 On Overleaf: upload `report.tex` and a folder `figures/` with `nsu_logo.jpg` and the four PNG files it uses, and
-compile with pdfLaTeX.
+compile with XeLaTeX.
