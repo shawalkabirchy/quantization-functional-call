@@ -120,6 +120,10 @@
 \setlength{\@fptop}{0pt}
 \setlength{\@fpsep}{12pt plus 1fil}
 \setlength{\@fpbot}{0pt plus 1fil}
+% A large figure shares its page with text; only one that fills 85% of the page gets a page of its own
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
 % The reference list is numbered 1., 2., 3. as in the template (the text cites [1], [2], [3])
 \AtBeginDocument{\renewcommand{\@biblabel}[1]{#1.}}
 \makeatother
@@ -229,7 +233,7 @@ Quantization is mostly judged by general benchmarks. It is not known in detail h
 calls, or whether constrained decoding, which forces every answer to match the schema, removes the damage.
 
 This project measured both under controlled conditions. Five instruction-tuned models from the Qwen3 and Llama 3.2
-families, with one to eight billion parameters, answered the 1,390 single-turn questions of the Berkeley Function
+families, with one to eight billion parameters, answered 1,390 single-turn questions of the Berkeley Function
 Calling Leaderboard. Each ran at five precisions (16-bit floating point, 8-bit integer, 4-bit NormalFloat and two 4-bit
 post-training methods), with free and constrained decoding. All runs used one serving engine, one kind of graphics
 processor and pinned model versions. Failures were sorted into format and content errors, and paired statistical tests
@@ -241,7 +245,7 @@ changed. Constrained decoding removed a loss only when the content behind the br
 errors unchanged and could make a loss larger, because the forced model then answered with no call. No schema feature
 broke in every model. An 8-bit key-value cache barely changed accuracy. The four-billion-parameter Qwen3 model,
 quantized with either of the two 4-bit post-training methods, gave the best balance of accuracy, memory and speed. In
-practice, each quantized model needs its own test, and a system that uses constrained decoding should count the calls
+practice, each quantized model needs its own test, and a system that uses constrained decoding should count the answers
 that come back empty.
 
 \setlength{\parindent}{0pt}
@@ -313,62 +317,68 @@ benchmark covers all 30 model and precision settings. All runs used free GPUs on
 
 Earlier studies have already tested quantized models on tool calling (Chapter~\ref{ch:review}). This project adds a
 controlled sweep of small models (1B to 8B parameters) at five common precisions, with everything else fixed. Every
-failure is sorted into a syntactic or a semantic class, and every change is checked with a paired significance test. The
-project also measures directly which quantization losses constrained decoding removes, and it adds a schema-stress suite
-of 175 questions. Everything is released publicly, together with notebooks that rebuild every result.
+failure is sorted into a syntactic or a semantic class, and the changes in accuracy are checked with paired
+significance tests. The project also measures directly which quantization losses constrained decoding removes, and it
+adds a schema-stress suite of 175 questions. Everything is released publicly, together with notebooks that rebuild
+every result.
 
 \section{Organization of the Report}
 Chapter~\ref{ch:review} reviews the related research and its limitations. Chapter~\ref{ch:method} describes the
 design of the study, the models, data, precisions and tools, and how the pipeline was implemented. The experiments are
 in Chapter~\ref{ch:results}, which answers the four research questions, covers the 8-bit KV cache, memory and speed, and
-discusses what the results mean. Chapter~\ref{ch:conclusion} summarises the project, its limitations and possible future
+discusses what the results mean. Chapter~\ref{ch:conclusion} summarizes the project, its limitations and possible future
 improvements.
 
 % ================================================================ Chapter 2
 \chapter{Research Literature Review}\label{ch:review}
 
 \section{Existing Research and Limitations}
-Several studies have measured tool use under quantization. ACBench~\cite{acbench} evaluates compressed models from 2B
-to 32B parameters, including models quantized with GPTQ and AWQ, on agent tasks that include tool use. Its results are
-aggregate scores, and they show that 4-bit weights cost little on tool use. Less is More~\cite{lessismore} reports large
-drops for a quantized Llama-3.1-8B on BFCL questions, but its full-precision and quantized models run on different
-serving stacks. TinyAgent~\cite{tinyagent} keeps the success rate of its fine-tuned agents at 4 bits. Two recent
-preprints look beyond the overall score. Jang et al.~\cite{jang} find that the task score of 9B to 35B
-models stays flat while tool-name hallucinations grow, and Wu et al.~\cite{wu} study which tool-use decisions flip at 2
-to 4 bits. The open-source QuantCliff project~\cite{quantcliff} runs three models with and without a JSON-schema
-grammar. The grammar removes all malformed output, but task success stays the same in 9 of its 11 configurations.
+Several studies have measured tool use under quantization. ACBench~\cite{acbench} evaluates compressed models from
+1.5B to 32B parameters, including models quantized with GPTQ and AWQ, on agent tasks that include tool use. Its
+results are aggregate scores, and they show that 4-bit weights cost little on tool use. Less is More~\cite{lessismore}
+reports large drops for a quantized Llama-3.1-8B on BFCL questions, but its full-precision and quantized models run on
+different serving stacks. TinyAgent~\cite{tinyagent} keeps the success rate of its fine-tuned agents at 4 bits. Two
+recent preprints look beyond the overall score. Jang et al.~\cite{jang} find that the task score of 9B to 35B models
+stays flat at 4 bits, while some models that already call nonexistent tools at full precision do so more often. Wu et
+al.~\cite{wu} study which tool-use decisions flip at 2 to 4 bits. The open-source QuantCliff project~\cite{quantcliff}
+runs three models with and without a JSON-schema grammar. The grammar removes all malformed output, but task success
+stays the same in 9 of its 11 configurations.
 
 Three papers from NeurIPS 2026 workshops also use BFCL. Roshaan et al.~\cite{roshaan} are the closest to this project.
-They compare FP16 with NF4 for Qwen3-1.7B and Qwen3-4B on single-turn questions, sort the errors into seven classes and
-use McNemar's test. In their runs NF4 raises the missed calls of the 1.7B model from 6.0\% to 17.3\% and leaves the 4B
-model unchanged. Singh~\cite{singh} runs six small models at four precisions on multi-turn questions and finds that the same
-precision makes different models fail in different ways. Ponrajan et al.~\cite{ponrajan} report that most of the accuracy
-of four model families survives at INT4, while sensitive arguments can still change without being noticed.
+They compare FP16 with NF4 for Qwen3-1.7B and Qwen3-4B on single-turn questions, sort the errors into seven classes
+and use McNemar's test. In their runs NF4 raises the missed calls of the 1.7B model from 6.0\% to 17.3\% and leaves
+the 4B model unchanged. Singh~\cite{singh} runs six small models at four precisions on multi-turn questions and finds
+that the same precision makes two of them, xLAM-2-3B and Qwen3-1.7B, fail in different ways. Ponrajan et
+al.~\cite{ponrajan} report that most of the accuracy of four model families survives at INT4, while sensitive
+arguments can still change without being noticed.
 
 Work on errors and output format has so far mostly used full-precision models. ToolScan~\cite{toolscan} defines error
 patterns for tool-using models. Tam et al.~\cite{speakfreely} show that format restrictions can lower reasoning
 accuracy, and JSONSchemaBench~\cite{jsonschemabench} compares constrained-decoding engines on real schemas. For models
-of 0.6B to 4B parameters, Chavan~\cite{chavan} shows that constrained decoding removes structural failures but leaves
-semantic errors.
+of 0.6B to 4B parameters, Chavan~\cite{chavan} shows that constrained decoding removes all structural failures but not
+all semantic errors.
 
-These studies leave five gaps. (i) Most report aggregate scores and do not separate failures in the format from
-failures in the content. Roshaan et al.\ do sort their failures, but for two models and only at FP16 and NF4. (ii) The clearest report of large drops on BFCL compares a full-precision model with
-quantized builds on a different serving stack, so the effect of quantization cannot be told apart from that of the
-software. (iii) Constrained decoding has been studied at full precision, but the only test of it together with
+These studies leave five gaps. (i) Many report aggregate scores and do not separate failures in the format from
+failures in the content. Of those that sort their failures, Roshaan et al.\ test two models at FP16 and NF4 only, and
+Jang et al.\ and Singh study multi-turn tasks. (ii) The clearest report of large drops on BFCL compares a full-precision
+model with quantized builds on a different serving stack, so the effect of quantization cannot be told apart from that of
+the software. (iii) Constrained decoding has been studied at full precision, but the only test of it together with
 quantization found in this review is QuantCliff, which covers 11 configurations of three models on 100 BFCL questions and
 20 multi-step scenarios, without significance tests. (iv) No study found in this review asks which schema features break
-first as precision drops. (v) KV-cache quantization has been reported only as aggregate scores (ACBench). The design
-described in Chapter~\ref{ch:method} addresses each of these gaps.
+first as precision drops. (v) No study found in this review sorts the tool-call errors that a quantized KV cache causes.
+TriAxialKV~\cite{triaxialkv}, for example, tests 2-bit and 4-bit caches on BFCL's memory questions, but it reports
+accuracy and not the kinds of errors. The design described in Chapter~\ref{ch:method} addresses each of these gaps.
 
 % ================================================================ Chapter 3
 \chapter{Methodology}\label{ch:method}
 
 \section{System Design}
 The study is a full factorial experiment. Five models at five precisions in two decoding modes give 50 runs on the
-1,390 BFCL questions, and the same 50 settings answer the 175 questions of the schema-stress suite. Five more settings,
-the FP16 models with an 8-bit KV cache, answer both question sets in free decoding. All 30 settings are also timed one
-question at a time. Everything else is held fixed: the questions, the prompt, greedy decoding, the scorer, the
-software versions and the GPU type. Fig.~\ref{fig:pipeline} shows the pipeline that every run follows.
+1,390 BFCL questions and 50 more on the 175 questions of the schema-stress suite. The five FP16 models also answer
+both question sets with an 8-bit KV cache in free decoding, which adds 10 runs. All 30 settings (25 model and
+precision pairs, plus the five with the 8-bit KV cache) are then timed one question at a time. Everything else is held
+fixed: the questions, the prompt, greedy decoding, the scorer, the software versions and the GPU type.
+Fig.~\ref{fig:pipeline} shows the pipeline that every run follows.
 
 \begin{figure}[!htbp]
 \centering
@@ -406,7 +416,8 @@ software versions and the GPU type. Fig.~\ref{fig:pipeline} shows the pipeline t
     \draw[arr] (\n.south) -- (\n.south |- out.north);
   }
 \end{tikzpicture}
-\caption{The pipeline of every run, from the configuration file to the tables and figures.}\label{fig:pipeline}
+\caption[The pipeline of every run, from the configuration file to the tables and figures]{The pipeline of every run,
+from the configuration file to the tables and figures.}\label{fig:pipeline}
 \end{figure}
 
 Each step is a script in the public repository. The checkpoints are made by \texttt{quantize.py}, the questions are
@@ -427,6 +438,7 @@ to give every run the same prompt.
 The project uses the 1,390 single-turn ``non-live'' questions of BFCL~\cite{bfcl} (bfcl-eval 2026.3.23). For each
 one, the model is given the question and a list of functions, each with a name, a description and typed arguments, and it
 must answer with the call (or calls) that does what the question asks. In this project the answer is a JSON array of calls:
+\nopagebreak
 
 \begin{tabular}{@{}ll@{}}
 Question: & What is the weather in Dhaka, in Celsius? \\
@@ -437,7 +449,7 @@ Answer: & \texttt{[\{"name": "get\_weather",} \\
 Of these questions, 1,150 are AST questions, which have a correct call. They consist of simple calls in Python, Java and
 JavaScript; ``multiple'', where the right function must be chosen from several; ``parallel'', with several calls to one
 function; and ``parallel-multiple''. The other 240 are irrelevance questions, where no function fits and the right
-answer is an empty array, \texttt{[]}. BFCL's AST (abstract syntax tree) checker compares the structure of an answer
+answer is an empty list, \texttt{[]}. BFCL's AST (abstract syntax tree) checker compares the structure of an answer
 with the correct answers. The main score is BFCL's \emph{Non-Live Overall accuracy}, which is the mean of simple (itself
 the mean of the three languages), multiple, parallel and parallel-multiple. Irrelevance accuracy is reported separately,
 as in BFCL.
@@ -449,7 +461,7 @@ the enum group is different: there the question gives the meaning, and the funct
 
 \begin{table}[!htbp]
 \centering
-\caption[THE SEVEN GROUPS OF THE SCHEMA-STRESS SUITE]{THE SEVEN GROUPS OF THE SCHEMA-STRESS SUITE (25 QUESTIONS EACH)}\label{tab:stress-groups}
+\caption[THE SEVEN GROUPS OF THE SCHEMA-STRESS SUITE]{THE SEVEN GROUPS OF THE SCHEMA-STRESS SUITE (25~QUESTIONS~EACH)}\label{tab:stress-groups}
 \begin{tabularx}{\linewidth}{OlILO}
 \outerline
 \thfirst{Group} & \thlast{What it stresses} \\[10pt]
@@ -561,17 +573,19 @@ is downloaded at one fixed commit \\
 \section{Hardware and/or Software Implementation}
 
 \subsection{Evaluation runner, prompt and scoring}
-The project's own runner gives the model the functions and asks for a JSON array of calls. It uses BFCL's default prompt
-wording with only the output format changed, and it runs on vLLM~\cite{vllm}. Decoding is greedy (temperature 0, seed
-42), with at most 4,096 answer tokens, the same limit as BFCL. Every model and precision runs twice, once in free
-decoding and once in constrained decoding with vLLM's guided decoding and the XGrammar engine. The schema is built from
-the functions of each question. It asks for an array of calls, each naming one of the given functions, with its
-arguments typed as declared and no extra arguments. The prompt and settings are the same in both modes, so the
-constraint is the only intended difference (the INT8 and GPTQ checkpoints were made again in between, as the next
-section explains).
+The project's own runner, which uses vLLM~\cite{vllm}, gives the model the functions and asks for a JSON array of
+calls. The prompt follows BFCL's default prompt, but it is shorter and asks for JSON instead of Python-style calls.
+Decoding is greedy (temperature 0, seed 42), with at most 4,096 answer tokens, the same limit as BFCL. Every model and
+precision runs twice, once in free decoding and once in constrained decoding with vLLM's guided decoding and the
+XGrammar engine. The schema is built from the functions of each question. It asks for an array of calls, each naming
+one of the given functions, with its arguments typed as declared and no extra arguments. The prompt and settings are
+the same in both modes, so the constraint is the only intended difference (the INT8 and GPTQ checkpoints were made
+again in between, as the next section explains).
 
-The parser accepts only the array, with surrounding spaces and at most one Markdown code block, and it repairs nothing,
-so a broken answer counts as a failure. Parsed answers are scored with BFCL's own AST checker.
+The parser accepts only the array, with surrounding spaces and at most one Markdown code block, and it repairs nothing.
+On an AST question, a broken answer therefore counts as a failure. On an irrelevance question it counts as correct, as in
+BFCL, because it makes no call (this was the case for 576 of the free answers). Parsed answers are scored with BFCL's own
+AST checker.
 
 \subsection{Making the checkpoints}
 The INT8 checkpoint is made and saved first, because vLLM can load such a model only when it is already quantized. NF4
@@ -589,10 +603,12 @@ bit-by-bit comparison was not possible. All ten GPTQ and AWQ checkpoints are pub
 are those of the constrained runs.
 
 \subsection{Failure classes}
-Every wrong answer gets exactly one of seven classes, checked in the order shown in Table~\ref{tab:classes}. A
-\emph{syntactic} failure is a problem with the format, and a \emph{semantic} failure is a well-formed call that is
-wrong. Class S2 uses the same schema that constrained decoding enforces. A constrained answer can therefore only fail
-semantically, unless it is cut off at the length limit or stops early.
+Every wrong answer gets exactly one of the seven classes in Table~\ref{tab:classes}. A \emph{syntactic} failure is a
+problem with the format, and a \emph{semantic} failure is a well-formed call that is wrong. The format is checked
+first, so an answer with a format error is always syntactic, even if its content is also wrong. After that come the
+number of calls, the function and the argument values. Class S2 uses the same schema that constrained decoding
+enforces. A constrained answer can therefore only fail semantically, unless it is cut off at the length limit or stops
+early.
 
 \begin{table}[!htbp]
 \centering
@@ -603,7 +619,8 @@ semantically, unless it is cut off at the length limit or stops early.
 \hline
 S1 & syntactic & is not valid JSON \\
 \hline
-S2 & syntactic & does not match the schema (wrong type, value outside a list, unknown function or argument) \\
+S2 & syntactic & does not match the schema (wrong type, value outside a list, unknown function, unknown or missing
+argument) \\
 \hline
 M1 & semantic & calls a wrong function \\
 \hline
@@ -637,11 +654,10 @@ suite again in free decoding, this time with the KV cache stored in 8 bits (FP8,
 Since the weights, prompts and decoding stayed the same, any difference comes from the KV cache. The same
 statistical tests were used.
 
-Latency and memory were measured for all 30 settings (25 model and precision pairs, plus the 5 with the 8-bit KV cache).
-Each setting was loaded on its own and, after three untimed warm-up questions, answered the same 35 BFCL questions (five
-per category, chosen with a fixed seed) one at a time in both decoding modes. The report gives medians of the time to
-the first token, the writing speed (tokens per second) and the time for the whole answer. Memory is the GPU memory that
-the weights take after loading, as vLLM reports it.
+Latency and memory were measured for all 30 settings. Each setting was loaded on its own and, after three untimed
+warm-up questions, answered the same 35 BFCL questions (five per category, chosen with a fixed seed) one at a time in
+both decoding modes. The report gives medians of the time to the first token, the writing speed (tokens per second)
+and the time for the whole answer. Memory is the GPU memory that the weights take after loading, as vLLM reports it.
 
 \subsection{Quality checks}
 BFCL's own harness was run on Kaggle with Qwen3-4B-Instruct-2507. It scored 86.31\% in prompt mode and 87.81\% in
@@ -652,7 +668,7 @@ scored again on a PC with identical results, and rebuilding all scores, tables a
 repository gave identical files (Section~\ref{sec:repro}).
 
 \subsection{Problems met and how they were solved}
-Most problems came from running everything on free T4 GPUs. Table~\ref{tab:challenges} lists them with their solutions.
+Most problems came from the free T4 GPUs. Table~\ref{tab:challenges} lists them with their solutions.
 
 {\setstretch{1}
 \begin{longtable}{OP{223pt}IP{223pt}O}
@@ -672,7 +688,7 @@ Qwen3-8B in FP16 does not fit on one 16\,GB GPU. & It is split across both T4s. 
 \hline
 vLLM cannot quantize a model to 8 bits while loading it. & The INT8 checkpoint is made and saved first. \\
 \hline
-Qwen3-8B INT8 ran out of GPU memory. & vLLM may use 81\% of the GPU for this one run instead of 90\%. \\
+Qwen3-8B INT8 ran out of GPU memory. & For this checkpoint, vLLM may use 81\% of the GPU instead of 90\%. \\
 \hline
 vLLM runs one common 4-bit format (llm-compressor's) only on newer GPUs. & GPTQ and AWQ are saved in the two formats
 that vLLM runs on a T4. \\
@@ -689,9 +705,8 @@ the second timing, so its constrained values are marked as unreliable. \\
 \outerline
 \end{longtable}}
 
-The Qwen3-8B AWQ checkpoint was the hardest to make. It took four attempts, plus two short test runs to find the cause
-of one failure. The first attempt stopped in the first layer without an error message, most likely because the system
-memory was full, so the weights were first copied to disk in FP16. The second attempt got as far as layer 3, where every
+The Qwen3-8B AWQ checkpoint was the hardest to make. It took four attempts and two short test runs. The first attempt
+stopped in the first layer without an error message, most likely because the system memory was full, so the weights were first copied to disk in FP16. The second attempt got as far as layer 3, where every
 value had become NaN. The two test runs traced this to layer 2, where some channels had a mean activation of 0 and AWQ
 gave them scales of up to 2,450. The outputs of that layer then passed 65,504, the largest number that FP16 can hold.
 Raising the very small activations and keeping the scales between 0.01 and 100 solved this. The third attempt ran out of
@@ -707,7 +722,7 @@ The first notebook needs no GPU. It scores the saved answers of all runs again a
 to 15 minutes. On Kaggle and on Colab every file matched the repository, and the six figures had exactly the same
 pixels. The second notebook runs a short GPU test (Qwen3-1.7B at all five precisions, 35 questions per run). On a Kaggle
 T4, 342 of its 350 answers were word for word those of the original runs, and 344 had the same verdict. The third can run
-any part of the study again with all its questions, but so far it has been tested only with two questions per category.
+any part of the study again, but so far it has been tested only with two questions per category.
 
 % ================================================================ Chapter 4
 \chapter{Investigation/Experiment, Result, Analysis and Discussion}\label{ch:results}
@@ -797,9 +812,15 @@ largest loss is 2.69 points (Llama-3.2-1B, significant), against 2.06 points for
 three of the five models with free decoding and for four of the five with constrained decoding. All GPTQ and AWQ
 checkpoints share one recipe, so this comparison of methods holds for that recipe.
 
+On the 240 irrelevance questions, which Overall leaves out, Qwen3-4B and Qwen3-8B score 82.92\% to 89.58\% in every run.
+Llama-3.2-3B NF4 falls most, from 91.25\% to 42.08\% with free decoding and from 74.58\% to 38.75\% with the constraint.
+Part of the fall with free decoding comes from the format, because a broken answer counts as correct on these questions
+and FP16 gives more of them. The significance tests do not cover these questions. All irrelevance scores are in the
+repository (\texttt{final\_table/}).
+
 \begin{table}[!htbp]
 \centering
-\caption{OVERALL ACCURACY (\%) ON THE 1,390 BFCL QUESTIONS}\label{tab:main}
+\caption{OVERALL ACCURACY (\%) ON THE 1,150 AST QUESTIONS OF BFCL}\label{tab:main}
 \begin{tabular}{OlIcIcIcIcIcO}
 \outerline
 \thfirst{Model} & \thmid{FP16} & \thmid{INT8} & \thmid{NF4} & \thmid{GPTQ} & \thlast{AWQ} \\[10pt]
@@ -849,9 +870,9 @@ has 481 more syntactic ones, and Llama-3.2-3B GPTQ has 441 fewer.
 
 Each small model has its own format habit. Qwen3-1.7B writes one closing brace \texttt{\}} too many, which accounts for
 221 of the 395 unparsed AST answers of its GPTQ run. Llama-3.2-1B copies the function definition into its answer, and
-Llama-3.2-3B at FP16 leaves out the closing bracket \texttt{]}, so that 503 of its 519 invalid-JSON answers would parse
+Llama-3.2-3B at FP16 leaves out the closing bracket~\texttt{]}, so that 503 of its 519 invalid-JSON answers would parse
 if it were added. A format error also hides any content error in the same answer, and only the constrained runs (RQ3)
-show what lies behind it.
+show what lies behind~it.
 
 Missed calls stay rare in Qwen3-1.7B. With free decoding it makes no call on 1 of the 1,150 AST questions at FP16 and on 4
 at NF4. Roshaan et al.~\cite{roshaan} report a rise from 6.0\% to 17.3\% for the same model and precisions, but their FP16
@@ -869,7 +890,7 @@ precision, free decoding (out of 1,390 answers).}\label{fig:taxonomy}
 The constraint removes a loss when the model had the right content and only the format was broken. Content losses stay,
 and a loss can even grow when the model answers with no call instead. The constraint raises FP16 for every model
 (Llama-3.2-3B by 39.66 points) and raises 24 of the 25 runs (Table~\ref{tab:main}). Syntactic failures fall from 6,844 to
-53, and none of these 53 breaks the schema (they were cut off at the token limit or stopped early).
+53, and none of these 53 breaks the schema (they were cut off at the length limit or stopped early).
 Table~\ref{tab:losses} and Fig.~\ref{fig:gap} show what happens to the seven significant free losses.
 
 \begin{table}[!htbp]
@@ -950,12 +971,17 @@ it does not pass Holm's correction, because in a group of 25 a loss must reach 1
 case, Qwen3-4B and Qwen3-8B handle every feature at every precision. Qwen3-4B misses at most two questions in any
 constrained run, and Qwen3-8B misses one question in each of two of its ten runs.
 
-The other weak spots are already there at FP16. With free decoding, Qwen3-1.7B adds an extra closing brace after a
+Most of the other weak spots are already there at FP16. With free decoding, Qwen3-1.7B adds an extra closing brace after a
 number in 44 of its 125 number answers (over its five precisions), and FP16 is the worst, with 9 of 25 right.
 Llama-3.2-3B writes non-ASCII letters as wrong escape codes, and even with the constraint it gets only 5 to 8 of 25
 right, at every precision. Llama-3.2-1B at FP16 with free decoding answers 23 of the 25 plain control questions with no
 call. The numbers themselves are never wrong in a well-formed answer, since all 104 wrong values in the number group are
 in a product-ID argument.
+
+Apart from those of Llama-3.2-1B, two more drops stand out, and both appear only after quantization. With free decoding,
+Qwen3-1.7B INT8 gets 1 of the 6 three-level questions right instead of 6, again only because of the closing braces, and
+the constraint repairs this. With the constraint, Llama-3.2-3B GPTQ gets 10 of the 25 menu questions right instead of 22,
+and all 15 failures are empty lists. Neither change passes Holm's correction.
 
 Only 7 of the 280 changes in the suite pass Holm's correction, and five of them are gains. With free decoding,
 Qwen3-1.7B AWQ gains on numbers (from 9 to 25 of 25 right), Llama-3.2-3B GPTQ on optional arguments (7 to 23) and
@@ -1077,7 +1103,7 @@ RQ1 & Little for Qwen3-4B and 8B (at most 2.35 points) and a lot for the three s
 −33 to +28 points with free decoding). INT8 is the gentlest precision overall with free decoding. \\
 \hline
 RQ2 & In the small models the damage is mostly syntactic (format). In Qwen3-4B and 8B it is mostly semantic (wrong
-argument values). \\
+values and missing calls). \\
 \hline
 RQ3 & The constraint helps only when the content behind a broken format is right. Content losses stay, and a loss can
 grow when the model answers with no call. \\
@@ -1099,8 +1125,8 @@ run, every 4-bit run scores below FP16 (only the loss with GPTQ is significant).
 gains 20.15 of its 28.14 points when the bracket is repaired in both runs. The higher free score after quantization did
 not come from better calls.
 
-This is the most unexpected result of the study, because quantization makes the weights less exact and is normally
-expected to cost accuracy. After quantization the habit itself becomes weaker. At FP16, 503 AST answers leave out the
+The gain of Llama-3.2-3B is the most unexpected result of the study, because quantization makes the weights less exact
+and is normally expected to cost accuracy. After quantization the habit itself becomes weaker. At FP16, 503 AST answers leave out the
 closing bracket, against 83 with GPTQ and 76 with NF4. Why this happens was not tested. One possible explanation is that
 the model was already close to writing the bracket, so that a small change in the weights was enough to tip the choice.
 
@@ -1120,15 +1146,15 @@ bitsandbytes INT8, the gentlest on accuracy with free decoding, is several times
 \chapter{Conclusions}\label{ch:conclusion}
 
 \section{Summary}
-Quantization changes the function calls of large and small models very differently. Qwen3-4B and Qwen3-8B stay
-within 2.35 points of FP16 at every precision, while the three smaller models move in both directions with free
-decoding, by −33 to +28 points (RQ1). In the small models most of that change is in the format, through habits that each
-model already has, and the larger models fail mostly on argument values (RQ2). Constrained decoding fixes only the format
-of an answer, so it removes a loss when the content behind it was right. For Llama-3.2-1B NF4 and GPTQ it made the loss
-larger, because these models then mostly answered with no call (RQ3). No schema feature fails in every model, and apart
-from these empty lists the weak spots of the small models are already there at FP16 (RQ4). An 8-bit KV cache costs at most 1.42 points of Overall
-accuracy, and Qwen3-4B with 4-bit GPTQ or AWQ weights gives the best balance of accuracy, memory and speed. All research
-objectives of the project were met.
+Quantization changes the function calls of large and small models very differently. Qwen3-4B and Qwen3-8B stay within
+2.35 points of FP16 at every precision, while the three smaller models move in both directions with free decoding, by
+−33 to +28 points (RQ1). In the small models most of that change is in the format, through habits that each model
+already has, and the larger models fail mostly on argument values (RQ2). Constrained decoding fixes only the format of
+an answer, so it removes a loss when the content behind it was right. For Llama-3.2-1B NF4 and GPTQ it made the loss
+larger, because these models then mostly answered with no call (RQ3). No schema feature fails in every model, and
+apart from these empty lists most weak spots of the small models are already there at FP16 (RQ4). An 8-bit KV cache
+costs at most 1.42 points of Overall accuracy, and Qwen3-4B with 4-bit GPTQ or AWQ weights gives the best balance of
+accuracy, memory and speed. All research objectives of the project were met.
 
 The project delivered:
 \begin{itemize}
@@ -1192,8 +1218,8 @@ text that contains JSON and tool calls, to repeat the runs with sampling, and to
   Function Calling Leaderboard (BFCL): From Tool Use to Agentic Evaluation of Large Language Models,'' in
   \emph{Proc.\ 42nd International Conference on Machine Learning (ICML)}, PMLR 267, pp.~48371--48392, 2025.
 \bibitem{acbench} P.~Dong et al., ``Can Compressed LLMs Truly Act? An Empirical Evaluation of Agentic Capabilities
-  in LLM Compression,'' in \emph{Proc.\ 42nd International Conference on Machine Learning (ICML)}, PMLR 267, 2025.
-  arXiv:2505.19433.
+  in LLM Compression,'' in \emph{Proc.\ 42nd International Conference on Machine Learning (ICML)}, PMLR 267,
+  pp.~14169--14202, 2025. arXiv:2505.19433.
 \bibitem{lessismore} V.~Paramanayakam, A.~Karatzas, I.~Anagnostopoulos and D.~Stamoulis, ``Less is More:
   Optimizing Function Calling for LLM Execution on Edge Devices,'' in \emph{Design, Automation and Test in Europe
   (DATE)}, 2025. arXiv:2411.15399.
@@ -1204,7 +1230,7 @@ text that contains JSON and tool calls, to repeat the runs with sampling, and to
 \bibitem{wu} Z.~Wu, S.~Dhiman and A.~Koshiyama, ``Which Decisions Low-Bit Quantization Breaks, and How to Predict
   Them,'' arXiv:2608.06564, 2026.
 \bibitem{quantcliff} QuantCliff, open-source project, 2026. Accessed on: Dec.\ 25, 2026. [Online]. Available:
-  \url{https://github.com/YeeDEA/quantcliff}.
+  \href{https://github.com/YeeDEA/quantcliff}{\mbox{https://github.com/YeeDEA/quantcliff}}.
 \bibitem{roshaan} M.~Roshaan, M.~Aaliyan and S.~Bin Zubair, ``Compression Breaks Discipline: Quantization Increases Missed
   Tool Calls in Small Language Models, but Not Mid-Size Ones,'' in \emph{NeurIPS 2026 Workshop on Small Language Models
   for Agentic Systems (SLM-Agents)}, 2026. [Online]. Available: \url{https://openreview.net/forum?id=xWKn1Ko9dt}.
@@ -1218,14 +1244,18 @@ text that contains JSON and tool calls, to repeat the runs with sampling, and to
 \bibitem{toolscan} S.~Kokane et al., ``ToolScan: A Benchmark for Characterizing Errors in Tool-Use LLMs,''
   arXiv:2411.13547, 2024.
 \bibitem{speakfreely} Z.~R. Tam et al., ``Let Me Speak Freely? A Study on the Impact of Format Restrictions on
-  Performance of Large Language Models,'' in \emph{Proc.\ EMNLP 2024: Industry Track}, 2024. arXiv:2408.02442.
+  Large Language Model Performance,'' in \emph{Proc.\ EMNLP 2024: Industry Track}, pp.~1218--1236, 2024.
+  arXiv:2408.02442.
 \bibitem{jsonschemabench} S.~Geng et al., ``JSONSchemaBench: A Rigorous Benchmark of Structured Outputs for Language
   Models,'' arXiv:2501.10868, 2025.
 \bibitem{chavan} A.~Chavan, ``Constrained Decoding Eliminates Structural Failures in Small LLMs but Reveals a
   Scale-Dependent Semantic Gap,'' arXiv:2609.23742, 2026.
+\bibitem{triaxialkv} H.~Shen, H.~Wu, Y.~Zhao and R.~Mullins, ``TriAxialKV: Toward Extreme Low-Precision KV-Cache
+  Quantization for Agentic Inference Tasks,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)},
+  2026. arXiv:2605.17170.
 \bibitem{qwen3} Qwen Team, ``Qwen3 Technical Report,'' arXiv:2505.09388, 2025.
-\bibitem{llama3} Meta, ``Llama 3.2 Model Card,'' 2024. Accessed on: Dec.\ 25, 2026. [Online]. Available:
-  \url{https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD.md}.
+\bibitem{llama3} Meta, ``Llama 3.2 Model Card,'' 2024. Accessed on: Dec.\ 25, 2026. [Online]. Available:\break
+  \href{https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD.md}{\mbox{https://github.com/meta-llama/llama-models/blob/main/models/}\hfil\break\mbox{llama3\_2/MODEL\_CARD.md}}.
 \bibitem{llmint8} T.~Dettmers, M.~Lewis, Y.~Belkada and L.~Zettlemoyer, ``LLM.int8(): 8-bit Matrix Multiplication
   for Transformers at Scale,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2022.
   arXiv:2208.07339.

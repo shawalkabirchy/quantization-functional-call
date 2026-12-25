@@ -33,17 +33,20 @@ abstracts say.
 ---
 
 ## Project report
-Written for the supervisor · Pushed: Wed 9 Dec
+Written for the supervisor · Pushed: Wed 9 Dec · Revised: Fri 25 Dec
 
 **Done:**
-- The project report, [`report/report.pdf`](report/report.pdf) (35 pages; LaTeX source
+- The project report, [`report/report.pdf`](report/report.pdf) (41 pages; LaTeX source
   [`report/report.tex`](report/report.tex)), in the format of the department's CSE498R report template: cover,
   approval (supervisor and chairman), declaration, acknowledgements, abstract, contents, five chapters and IEEE
   references. It covers the whole project in one document: the background and related work, the system design, tools
   and implementation (with the problems met and how they were solved), the results for RQ1-RQ4, the 8-bit KV cache,
   memory and speed, the discussion, the timeline, the limitations and future improvement
 - Every number in the report checked against [`results/`](results/) and [`final_table/`](final_table/README.md), and
-  every reference against its source (9 Dec)
+  every reference against its source (9 Dec, again on 25 Dec)
+- Revised on 25 Dec: clearer wording, four more related papers, the irrelevance scores in Section 4.2, and corrections
+  in the text (what ACBench measured with a quantized KV cache, the order in which the failure classes are checked, and
+  two weak spots of the stress suite that appear only after quantization). No result changed
 - The December test runs added to [`notes/compute_log.md`](notes/compute_log.md)
 
 **Next:** the final paper and the v1.0 release.
