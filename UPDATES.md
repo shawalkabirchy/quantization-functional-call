@@ -36,7 +36,7 @@ abstracts say.
 Written for the supervisor · Pushed: Wed 9 Dec · Revised: Fri 25 Dec
 
 **Done:**
-- The project report, [`report/report.pdf`](report/report.pdf) (41 pages; LaTeX source
+- The project report, [`report/report.pdf`](report/report.pdf) (42 pages; LaTeX source
   [`report/report.tex`](report/report.tex)), in the format of the department's CSE498R report template: cover,
   approval (supervisor and chairman), declaration, acknowledgements, abstract, contents, five chapters and IEEE
   references. It covers the whole project in one document: the background and related work, the system design, tools
