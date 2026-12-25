@@ -65,38 +65,46 @@
 \setlength{\LTpre}{10pt}
 \setlength{\LTpost}{10pt}
 
-% Headings as in the template: chapter headings bold 18 pt, centred, on a new page, 12 pt above and below; section
-% headings 16 pt, single line spacing, 6 pt above and below, 5 pt from the margin; subsection headings 14 pt. LaTeX
-% also adds the paragraph space (10 pt) above and below a heading: above a section it stands for the 10 pt that Word
-% puts after the paragraph before it; everywhere else it is subtracted here.
-\titleformat{\chapter}[block]{\centering\bfseries\fontsize{18}{21.7}\selectfont}{\chaptertitlename\ \thechapter}{0.3em}{}
+% Headings as in the template: chapter headings 18 pt, centred, on a new page, 12 pt above and below. "Chapter 1" to
+% "Chapter 5" and References are bold; the front-matter titles, from APPROVAL to LIST OF TABLES, are not (the template has
+% TABLE OF CONTENTS and the titles of the two lists in bold). Section headings 16 pt, single line
+% spacing, 6 pt above and below, 5 pt from the margin; subsection headings 14 pt; both not bold. LaTeX also adds the
+% paragraph space (10 pt) above and below a heading: above a section it stands for the 10 pt that Word puts after the
+% paragraph before it; everywhere else it is subtracted here.
+\newcommand{\chapterweight}{\bfseries}
+\titleformat{\chapter}[block]{\centering\chapterweight\fontsize{18}{21.7}\selectfont}{\chaptertitlename\ \thechapter}{0.3em}{}
 \titlespacing*{\chapter}{0pt}{2pt}{2pt}
 \titleformat{\section}{\linespread{1}\fontsize{16}{18.5}\selectfont}{\thesection}{0.3em}{}
 \titlespacing*{\section}{5pt}{6pt}{-4pt}
 \titleformat{\subsection}{\fontsize{14}{16.9}\selectfont}{\thesubsection}{0.3em}{}
 \titlespacing*{\subsection}{5pt}{2pt}{-10pt}
 
-% Front-matter titles and lists as in the template's table of contents
+% Front-matter titles and lists as in the template: one normal space after every number, close dots in the table of
+% contents, and no dots in the lists of figures and tables
 \renewcommand{\contentsname}{TABLE OF CONTENTS}
 \renewcommand{\listfigurename}{LIST OF FIGURES}
 \renewcommand{\listtablename}{LIST OF TABLES}
 \renewcommand{\bibname}{References}
 \setcounter{tocdepth}{1}
+\renewcommand{\cftdotsep}{0}
+\renewcommand{\cftfigdotsep}{\cftnodots}
+\renewcommand{\cfttabdotsep}{\cftnodots}
 \renewcommand{\cftchapfont}{\normalfont}
 \renewcommand{\cftchappagefont}{\normalfont}
 \renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
 \renewcommand{\cftchappresnum}{Chapter }
-\setlength{\cftchapnumwidth}{5.3em}
+\setlength{\cftchapnumwidth}{0pt}
+\setlength{\cftsecnumwidth}{0pt}
 \setlength{\cftbeforechapskip}{5pt}
 \setlength{\cftbeforesecskip}{5pt}
 \setlength{\cftsecindent}{11pt}
 \renewcommand{\cftfigpresnum}{Fig.~}
 \renewcommand{\cftfigaftersnum}{.}
-\setlength{\cftfignumwidth}{3.6em}
+\setlength{\cftfignumwidth}{0pt}
 \setlength{\cftfigindent}{0pt}
 \renewcommand{\cfttabpresnum}{TABLE~}
 \renewcommand{\cfttabaftersnum}{.}
-\setlength{\cfttabnumwidth}{6.2em}
+\setlength{\cfttabnumwidth}{0pt}
 \setlength{\cfttabindent}{0pt}
 
 % Captions: tables "TABLE I." above the table, centred; figures "Fig. 1." below. Numbered through the whole report.
@@ -116,6 +124,8 @@
 \let\qfc@starttoc\@starttoc
 \renewcommand{\@starttoc}[1]{\begingroup\def\qfc@ext{#1}\def\qfc@toc{toc}%
   \ifx\qfc@ext\qfc@toc\else\let\addvspace\@gobble\fi\qfc@starttoc{#1}\endgroup}
+% In the contents and the lists, a number takes its natural width and one normal space
+\renewcommand{\numberline}[1]{\@cftbsnum #1\@cftasnum\space\@cftasnumb}
 % A page that holds only floats starts them at the top of the page, not in the middle
 \setlength{\@fptop}{0pt}
 \setlength{\@fpsep}{12pt plus 1fil}
@@ -128,7 +138,11 @@
 \AtBeginDocument{\renewcommand{\@biblabel}[1]{#1.}}
 \makeatother
 
-\newcommand{\frontchapter}[1]{\chapter*{#1}\addcontentsline{toc}{chapter}{#1}}
+% The four front-matter titles that are not bold in the template
+\newcommand{\frontchapter}[1]{\renewcommand{\chapterweight}{\mdseries}\chapter*{#1}%
+  \renewcommand{\chapterweight}{\bfseries}\addcontentsline{toc}{chapter}{#1}}
+% Empty lines in the current font size
+\newcommand{\blanklines}[1]{\vspace{#1\baselineskip}}
 \newcommand{\signline}{\makebox[2.6in]{\dotfill}}
 \newcommand{\dashline}{\_ \_ \_ \_ \_ \_ \_ \_ \_ \_ \_ \_ \_ \_ \_ \_ \_}
 
@@ -140,7 +154,8 @@
 \addtocontents{lot}{\protect\vspace{10pt}}
 
 % ---------------------------------------------------------------- Cover (page i)
-% Sizes and line distances of the template's cover; each \vspace stands for its empty lines
+% Based on the template's cover. Different from it: more space under the words Directed Research, the advisor block in
+% 16 pt instead of 14 pt and with the full names of the department and the university, and less space around the name
 \thispagestyle{plain}
 {\setstretch{1}\setlength{\parskip}{0pt}\centering
 \includegraphics[width=0.865in]{nsu_logo.jpg}\par
@@ -148,16 +163,18 @@
 {\fontsize{14}{16.1}\selectfont\bfseries Department of Electrical and Computer Engineering\par North South University\par}
 \vspace{24pt}
 {\fontsize{20}{34.5}\selectfont\bfseries Directed Research\par
+\vspace{18pt}
 SILENT TOOL-CALL FAILURES:\\ HOW QUANTIZATION DEGRADES\\ FUNCTION CALLING AND\\ STRUCTURED OUTPUT IN SMALL LLMs\par}
-\vspace{72pt}
+\vspace{54pt}
 {\fontsize{18}{31}\selectfont\bfseries SHAWAL KABIR CHY.\quad ID\# 2131307642\par}
-\vspace{48pt}
-{\fontsize{14}{24.2}\selectfont\bfseries Faculty Advisor:\par
+\vspace{38pt}
+{\fontsize{16}{27.6}\selectfont\bfseries Faculty Advisor:\par
 Dr.\ Mohammad Shifat-E-Rabbi\par
 Assistant Professor\par
-ECE Department\par
+Department of Electrical and Computer Engineering\par
+North South University\par}
 \vspace{24pt}
-Fall, 2026\par}
+{\fontsize{14}{24.2}\selectfont\bfseries Fall, 2026\par}
 }
 
 % ---------------------------------------------------------------- Approval
@@ -168,23 +185,23 @@ Degrades Function Calling and Structured Output in Small LLMs'' under the superv
 Shifat-E-Rabbi in partial fulfillment of the requirement for the degree of Bachelors of Science in Engineering and
 has been accepted as satisfactory.
 
-\vspace{20pt}
+\blanklines{0.9}
 {\setstretch{1}\setlength{\parskip}{0pt}\centering
 \fontsize{14}{24.2}\selectfont
 \textbf{Supervisor's Signature}\par
-\vspace{36pt}
+\blanklines{1.8}
 \signline\par
 \textbf{Dr.\ Mohammad Shifat-E-Rabbi}\par
 \textbf{Assistant Professor}\par
 Department of Electrical and Computer Engineering\par
 North South University\par
 Dhaka, Bangladesh.\par
-\vspace{24pt}
+\blanklines{0.9}
 \textbf{Chairman's Signature}\par
-\vspace{36pt}
+\blanklines{1.8}
 \signline\par
 \textbf{Dr.\ Mohammad Abdul Matin}\par
-\textbf{Professor}\par
+\textbf{Professor and Chair}\par
 Department of Electrical and Computer Engineering\par
 North South University\par
 Dhaka, Bangladesh.\par
@@ -193,23 +210,23 @@ Dhaka, Bangladesh.\par
 % ---------------------------------------------------------------- Declaration
 \frontchapter{DECLARATION}
 {\fontsize{14}{16.9}\selectfont
+\blanklines{2}
 This is to declare that this project/directed research is my original work. No part of this work has been
 submitted elsewhere partially or fully for the award of any other degree or diploma. All project related
 information will remain confidential and shall not be disclosed without the formal consent of the project
 supervisor. Relevant previous works presented in this report have been properly acknowledged and cited. The
-plagiarism policy, as stated by the supervisor, has been maintained.
-
-\vspace{1.2cm}
-Student's name \& Signature
-
-\vspace{0.6cm}
-\textbf{Shawal Kabir Chy.}
-
-\vspace{0.9cm}
+plagiarism policy, as stated by the supervisor, has been maintained.\par
+\setlength{\parskip}{0pt}
+\blanklines{2}
+Student's name \& Signature\par
+\blanklines{1}
+\textbf{Shawal Kabir Chy.}\par
+\blanklines{1}
 \dashline\par}
 
 % ---------------------------------------------------------------- Acknowledgements
 \frontchapter{ACKNOWLEDGEMENTS}
+\blanklines{2}
 \hspace*{0.5in}The author is sincerely grateful to the project and research supervisor, Dr.\ Mohammad Shifat-E-Rabbi,
 Assistant Professor, Department of Electrical and Computer Engineering, North South University, Bangladesh, for the
 support, guidance and advice given during the experiments, the research and theoretical studies, and the writing of
@@ -222,10 +239,13 @@ Finally, thanks go to family and friends for their sacrifices and constant suppo
 % ---------------------------------------------------------------- Abstract
 \frontchapter{ABSTRACT}
 {\centering\fontsize{18}{21.7}\selectfont\bfseries Silent Tool-Call Failures: How Quantization Degrades Function
-Calling and Structured Output in Small LLMs\par}
+Calling and Structured Output in Small LLMs\par
+\blanklines{0.4}}
 
-% The first line of every paragraph of the abstract is indented, as in the template
-\setlength{\parindent}{0.394in}
+% As in the template, the first line of every paragraph of the abstract is indented, and there is no space between the
+% paragraphs; the 10 pt are the space after the title
+{\setlength{\parindent}{0.394in}\setlength{\parskip}{0pt}
+\vspace{10pt}
 A language model that acts as an agent answers with function calls. A request to book a table or to move money becomes
 a call with a function name and typed arguments, which a program then runs. On laptops, phones and small servers such
 models are usually quantized: their weights are stored in eight or four bits instead of sixteen to save memory.
@@ -234,9 +254,9 @@ calls, or whether constrained decoding, which forces every answer to match the s
 
 This project measured both under controlled conditions. Five instruction-tuned models from the Qwen3 and Llama 3.2
 families, with one to eight billion parameters, answered 1,390 single-turn questions of the Berkeley Function
-Calling Leaderboard. Each ran at five precisions (16-bit floating point, 8-bit integer, 4-bit NormalFloat and the 4-bit
-post-training methods GPTQ and AWQ), with free and constrained decoding. All runs used one serving engine, one GPU type
-and pinned model versions. Failures were sorted into format and content errors, and paired statistical tests
+Calling Leaderboard. Each ran at five precisions (16-bit floating point, 8-bit integer, 4-bit NormalFloat and two 4-bit
+post-training methods), with free and constrained decoding. All runs used one serving engine, one kind of graphics
+processor and pinned model versions. Failures were sorted into format and content errors, and paired statistical tests
 compared each run with its 16-bit baseline. A new suite of 175 questions tested single schema features.
 
 The two larger Qwen3 models stayed within 2.35 points of their 16-bit accuracy at every precision. With free decoding,
@@ -244,15 +264,14 @@ the three smaller models ranged from a loss of 33 points to a gain of 28 points,
 changed. Constrained decoding removed a loss only when the content behind the broken format was right, and it could make
 a loss larger, because the forced model then answered with no call. It cut the failures from 11,625 to 8,955, but almost
 all of the rest were silent: well formed but wrong. No schema feature broke in every model. An 8-bit key-value cache cost
-at most 1.42 points, with a significant change in one model. The four-billion-parameter Qwen3 model, quantized with GPTQ
-or AWQ, gave the best balance of accuracy, memory and speed. In practice, each quantized model needs its own test, and a
-system that uses constrained decoding should count the answers that come back empty.
-
-\setlength{\parindent}{0pt}
+at most 1.42 points, with a significant change in one model. The four-billion-parameter Qwen3 model, quantized with either
+post-training method, gave the best balance of accuracy, memory and speed. In practice, each quantized model needs its own
+test, and a system that uses constrained decoding should count the answers that come back empty.\par}
 
 % ---------------------------------------------------------------- Contents and lists
-% No paragraph space in the lists, so their titles get the full 12 pt above
-{\setlength{\parskip}{0pt}\titlespacing*{\chapter}{0pt}{12pt}{2pt}
+% Titles not bold, like the other front-matter titles. No paragraph space in the lists, so the titles get the full 12 pt
+% above
+{\renewcommand{\chapterweight}{\mdseries}\setlength{\parskip}{0pt}\titlespacing*{\chapter}{0pt}{12pt}{2pt}
 \tableofcontents
 \listoffigures
 \listoftables}
@@ -264,22 +283,22 @@ system that uses constrained decoding should count the answers that come back em
 \chapter{Introduction}
 
 \section{Background and Motivation}\label{sec:background}
-Large language models (LLMs) are now used as \emph{agents} that take actions through \emph{function calls}, also
+Large language models (LLMs) are now used as agents that take actions through function calls, also
 called tool calls. If a user asks an agent to ``book a table for two at 8 pm'', the model answers with a call to a
 function such as \texttt{book\_table} with the arguments \texttt{people = 2} and \texttt{time = "20:00"}, and a program
-then runs the call. Agents that run on a personal device or a small server use \emph{small} models with a few billion
-parameters, and these models are usually \emph{quantized}: their weights are stored with fewer bits (8 or 4 instead of
+then runs the call. Agents that run on a personal device or a small server use small models with a few billion
+parameters, and these models are usually quantized: their weights are stored with fewer bits (8 or 4 instead of
 16), most often with methods such as GPTQ~\cite{gptq} and AWQ~\cite{awq}. A quantized model needs less memory and runs
 on cheaper hardware.
 
 Quantization is usually judged by general scores such as perplexity or chat benchmarks, but a function call is stricter
-than chat. It must be valid JSON (JavaScript Object Notation), match the function's definition (its \emph{schema}), and
+than chat. It must be valid JSON (JavaScript Object Notation), match the function's definition (its schema), and
 carry the right values. When quantization breaks a function call, the program does not always notice. If the answer is
 not valid JSON or does not match the schema, the program drops the action, but it can at least report the error. If the
 answer passes both checks but one argument is wrong, the program sends a wrong database query or makes a wrong payment.
-In this report, a failure is \emph{silent} when the answer is well formed but wrong, so that nothing tells the program
+In this report, a failure is silent when the answer is well formed but wrong, so that nothing tells the program
 about the error. A single accuracy number does not show which kind of failure happened, and it is also unclear whether
-the usual fix, \emph{constrained decoding} (forcing the answer to match the schema), removes the damage that quantization
+the usual fix, constrained decoding (forcing the answer to match the schema), removes the damage that quantization
 does. The standard benchmark for function calling, the Berkeley Function Calling Leaderboard (BFCL)~\cite{bfcl}, ranks
 models against each other and has no comparison of one model across precisions.
 
@@ -302,7 +321,7 @@ decoding repairs. The objectives are:
 \end{enumerate}
 
 The project answers four research questions:
-\begin{description}[leftmargin=1.3cm,labelwidth=1.1cm,style=sameline]
+\begin{description}[leftmargin=1.3cm,labelwidth=1.1cm,style=sameline,font=\normalfont]
   \item[RQ1] How much does quantization hurt function-calling accuracy, and how does that depend on model size and
         quantization method?
   \item[RQ2] How much of that damage is syntactic, and how much is semantic?
@@ -390,21 +409,21 @@ Fig.~\ref{fig:pipeline} shows the pipeline that every run follows.
     abox/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, text width=2.55cm,
                   minimum height=1.9cm, nohyph},
     arr/.style={-{Stealth[length=2.2mm]}, thick}]
-  \node[box] (cfg) {\textbf{Configuration}: one file per model and precision\\
+  \node[box] (cfg) {Configuration: one file per model and precision\\
     (model, pinned revision, precision, decoding settings)};
-  \node[box, below=of cfg] (ckpt) {\textbf{Checkpoint}\\ FP16 as published, INT8 made and saved first,\\
+  \node[box, below=of cfg] (ckpt) {Checkpoint\\ FP16 as published, INT8 made and saved first,\\
     NF4 applied while loading, GPTQ and AWQ made with\\ GPTQModel and a fixed C4 calibration text};
-  \node[box, below=of ckpt] (run) {\textbf{vLLM 0.8.5 on an NVIDIA T4}\\
+  \node[box, below=of ckpt] (run) {vLLM 0.8.5 on an NVIDIA T4\\
     free decoding, or constrained decoding with XGrammar\\ (greedy, seed 42, at most 4,096 answer tokens)};
-  \node[side, right=6mm of run] (q) {\textbf{Questions}\\ BFCL: 1,390\\ stress suite: 175};
-  \node[box, below=of run] (raw) {\textbf{Raw answers}: one JSON array of calls per question};
-  \node[box, below=of raw] (score) {\textbf{Parser}: accepts only the array and repairs nothing\\
-    \textbf{BFCL's AST checker}: a verdict for every question\\ and the accuracy per category};
+  \node[side, right=6mm of run] (q) {Questions\\ BFCL: 1,390\\ stress suite: 175};
+  \node[box, below=of run] (raw) {Raw answers: one JSON array of calls per question};
+  \node[box, below=of raw] (score) {Parser: accepts only the array and repairs nothing\\
+    BFCL's AST checker: a verdict for every question\\ and the accuracy per category};
   \node[abox, anchor=north west] (a1) at ($(score.south west)+(0,-0.8)$) {Failure classes\\ (syntactic,\\ semantic)};
   \node[abox, right=2.5mm of a1] (a2) {Paired\\ significance\\ tests};
   \node[abox, right=2.5mm of a2] (a3) {Free vs.\\ constrained\\ decoding};
   \node[abox, right=2.5mm of a3] (a4) {Stress suite,\\ KV cache,\\ latency};
-  \node[box, anchor=north] (out) at ($(a1.south west)!0.5!(a4.south east)+(0,-0.8)$) {\textbf{Tables and figures}
+  \node[box, anchor=north] (out) at ($(a1.south west)!0.5!(a4.south east)+(0,-0.8)$) {Tables and figures
     (\texttt{results/}, \texttt{final\_table/})\\ and this report};
   \draw[arr] (cfg) -- (ckpt);
   \draw[arr] (ckpt) -- (run);
@@ -450,8 +469,8 @@ Of these questions, 1,150 are AST questions, which have a correct call. They con
 JavaScript and of three other categories. In ``multiple'' the right function must be chosen from several, ``parallel''
 asks for several calls to one function, and ``parallel-multiple'' combines the two. The other 240 are irrelevance
 questions, where no function fits and the right answer is an empty list, \texttt{[]}. BFCL's AST (abstract syntax tree)
-checker compares the structure of an answer with the correct answers. The main score is BFCL's \emph{Non-Live Overall
-accuracy}, which is the mean of simple (itself the mean of the three languages), multiple, parallel and
+checker compares the structure of an answer with the correct answers. The main score is BFCL's Non-Live Overall
+accuracy, which is the mean of simple (itself the mean of the three languages), multiple, parallel and
 parallel-multiple. Irrelevance accuracy is reported separately, as in BFCL.
 
 \subsection{Dataset: the schema-stress suite}
@@ -511,13 +530,13 @@ channels from the activations on a calibration text and protects them. \\
 \end{table}
 
 \subsection{Decoding modes and the KV cache}
-A model writes its answer one token at a time. In \emph{free} decoding it may write anything. In \emph{constrained}
+A model writes its answer one token at a time. In free decoding it may write anything. In constrained
 decoding, a grammar engine (here XGrammar~\cite{xgrammar}) allows at each step only the tokens that keep the answer
 valid against a JSON schema. Unless it is cut off at the length limit or stops early, the answer is then valid JSON that
 names an existing function with correctly typed arguments. It can still be wrong, because the schema cannot know which
 value is right.
 
-While a model writes, it keeps the \emph{keys} and \emph{values} of all earlier tokens in GPU memory so that it does
+While a model writes, it keeps the keys and values of all earlier tokens in GPU memory so that it does
 not have to compute them again. This memory is called the KV cache. It is normally stored in 16 bits, and storing it in
 8 bits halves its size.
 
@@ -603,8 +622,8 @@ although a bit-by-bit comparison was not possible. All ten GPTQ and AWQ checkpoi
 the GPTQ ones are those of the constrained runs.
 
 \subsection{Failure classes}
-Every wrong answer gets exactly one of the seven classes in Table~\ref{tab:classes}. A \emph{syntactic} failure is a
-problem with the format, and a \emph{semantic} failure is a well-formed answer that is wrong. The semantic failures are
+Every wrong answer gets exactly one of the seven classes in Table~\ref{tab:classes}. A syntactic failure is a
+problem with the format, and a semantic failure is a well-formed answer that is wrong. The semantic failures are
 therefore the silent ones of Section~\ref{sec:background}. The format is checked first, so an answer with a format error
 is always syntactic, even if its content is also wrong. After that come the number of calls, the function and the
 argument values. Class S2 uses the same schema that constrained decoding enforces. A constrained answer can therefore
@@ -643,7 +662,7 @@ categories, so a change can be significant even when Overall hardly moves. Becau
 Holm's correction~\cite{holm} is applied over the 20 comparisons of each mode. For the stress-suite groups it covers 140
 comparisons per mode, and for the KV cache 5 on the BFCL questions and 35 on the stress-suite groups. The likely size of
 a change is given by a bootstrap~\cite{bootstrap} 95\% interval (10,000 resamples of the questions, drawn inside each
-category). In this report, \emph{significant} means a Holm-adjusted \emph{p} < 0.05. For RQ3, the share of a loss that
+category). In this report, ``significant'' means a Holm-adjusted p < 0.05. For RQ3, the share of a loss that
 the constraint removes is one minus the constrained change divided by the free change.
 
 \subsection{Schema-stress suite, KV cache and latency}
@@ -825,7 +844,7 @@ repository (\texttt{final\_table/}).
 \outerline
 \thfirst{Model} & \thmid{FP16} & \thmid{INT8} & \thmid{NF4} & \thmid{GPTQ} & \thlast{AWQ} \\[10pt]
 \hline
-\multicolumn{6}{OlO}{\emph{Free decoding}} \\
+\multicolumn{6}{OlO}{Free decoding} \\
 \hline
 Qwen3-1.7B   & 72.56 & 69.42 & 69.06 & 39.25 & 75.94 \\
 \hline
@@ -837,7 +856,7 @@ Llama-3.2-1B & 36.40 & 34.94 & 16.02 & 11.40 & 17.81 \\
 \hline
 Llama-3.2-3B & 31.38 & 34.02 & 52.75 & 59.52 & 39.73 \\
 \hline
-\multicolumn{6}{OlO}{\emph{Constrained decoding}} \\
+\multicolumn{6}{OlO}{Constrained decoding} \\
 \hline
 Qwen3-1.7B   & 82.46 & 82.79 & 78.50 & 71.65 & 80.81 \\
 \hline
@@ -1065,7 +1084,7 @@ answer with an empty list and in Llama-3.2-3B FP16, whose constrained timing is 
 \outerline
 \thfirst{Model} & \thmid{FP16} & \thmid{INT8} & \thmid{NF4} & \thmid{GPTQ} & \thlast{AWQ} \\[10pt]
 \hline
-\multicolumn{6}{OlO}{\emph{Memory for the weights (GiB)}} \\
+\multicolumn{6}{OlO}{Memory for the weights (GiB)} \\
 \hline
 Qwen3-1.7B   & 3.22\phantom{*} & 1.90 & 1.27 & 1.27 & 1.27 \\
 \hline
@@ -1077,7 +1096,7 @@ Llama-3.2-1B & 2.32\phantom{*} & 1.41 & 0.98 & 0.98 & 0.98 \\
 \hline
 Llama-3.2-3B & 6.02\phantom{*} & 3.42 & 2.13 & 2.14 & 2.14 \\
 \hline
-\multicolumn{6}{OlO}{\emph{Writing speed (tokens per second)}} \\
+\multicolumn{6}{OlO}{Writing speed (tokens per second)} \\
 \hline
 Qwen3-1.7B   & 52.9\phantom{*} & 7.3  & 47.4 & 101.4 & 80.3 \\
 \hline
@@ -1246,22 +1265,22 @@ text that contains JSON and tool calls, to repeat the runs with sampling, and to
 \setlength{\itemsep}{10pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}
 \renewcommand{\makelabel}[1]{#1\hfill}
 \bibitem{gptq} E.~Frantar, S.~Ashkboos, T.~Hoefler and D.~Alistarh, ``GPTQ: Accurate Post-Training Quantization for
-  Generative Pre-trained Transformers,'' in \emph{International Conference on Learning Representations (ICLR)}, 2023.
+  Generative Pre-trained Transformers,'' in International Conference on Learning Representations (ICLR), 2023.
   arXiv:2210.17323.
 \bibitem{awq} J.~Lin, J.~Tang, H.~Tang, S.~Yang, W.-M. Chen, W.-C. Wang, G.~Xiao, X.~Dang, C.~Gan and S.~Han,
-  ``AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration,'' in \emph{Proc.\ Machine
-  Learning and Systems (MLSys)}, 2024. arXiv:2306.00978.
+  ``AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration,'' in Proc.\ Machine
+  Learning and Systems (MLSys), 2024. arXiv:2306.00978.
 \bibitem{bfcl} S.~G. Patil, H.~Mao, F.~Yan, C.~C.-J. Ji, V.~Suresh, I.~Stoica and J.~E. Gonzalez, ``The Berkeley
   Function Calling Leaderboard (BFCL): From Tool Use to Agentic Evaluation of Large Language Models,'' in
-  \emph{Proc.\ 42nd International Conference on Machine Learning (ICML)}, PMLR 267, pp.~48371--48392, 2025.
+  Proc.\ 42nd International Conference on Machine Learning (ICML), PMLR 267, pp.~48371--48392, 2025.
 \bibitem{acbench} P.~Dong et al., ``Can Compressed LLMs Truly Act? An Empirical Evaluation of Agentic Capabilities
-  in LLM Compression,'' in \emph{Proc.\ 42nd International Conference on Machine Learning (ICML)}, PMLR 267,
+  in LLM Compression,'' in Proc.\ 42nd International Conference on Machine Learning (ICML), PMLR 267,
   pp.~14169--14202, 2025. arXiv:2505.19433.
 \bibitem{lessismore} V.~Paramanayakam, A.~Karatzas, I.~Anagnostopoulos and D.~Stamoulis, ``Less is More:
-  Optimizing Function Calling for LLM Execution on Edge Devices,'' in \emph{Design, Automation and Test in Europe
-  (DATE)}, 2025. arXiv:2411.15399.
-\bibitem{tinyagent} L.~E. Erdogan et al., ``TinyAgent: Function Calling at the Edge,'' in \emph{Proc.\ EMNLP 2024:
-  System Demonstrations}, pp.~80--88, 2024. arXiv:2409.00608.
+  Optimizing Function Calling for LLM Execution on Edge Devices,'' in Design, Automation and Test in Europe
+  (DATE), 2025. arXiv:2411.15399.
+\bibitem{tinyagent} L.~E. Erdogan et al., ``TinyAgent: Function Calling at the Edge,'' in Proc.\ EMNLP 2024:
+  System Demonstrations, pp.~80--88, 2024. arXiv:2409.00608.
 \bibitem{jang} J.~Jang, K.~Yang, H.~Lim and H.~Park, ``Flat Score, Amplified Failures: How the Error Budget Masks
   Damage in Quantized LLM Agents,'' arXiv:2607.27275, 2026.
 \bibitem{wu} Z.~Wu, S.~Dhiman and A.~Koshiyama, ``Which Decisions Low-Bit Quantization Breaks, and How to Predict
@@ -1269,47 +1288,47 @@ text that contains JSON and tool calls, to repeat the runs with sampling, and to
 \bibitem{quantcliff} QuantCliff, open-source project, 2026. Accessed on: Dec.\ 25, 2026. [Online]. Available:
   \href{https://github.com/YeeDEA/quantcliff}{\mbox{https://github.com/YeeDEA/quantcliff}}.
 \bibitem{roshaan} M.~Roshaan, M.~Aaliyan and S.~Bin Zubair, ``Compression Breaks Discipline: Quantization Increases Missed
-  Tool Calls in Small Language Models, but Not Mid-Size Ones,'' in \emph{NeurIPS 2026 Workshop on Small Language Models
-  for Agentic Systems (SLM-Agents)}, 2026. [Online]. Available: \url{https://openreview.net/forum?id=xWKn1Ko9dt}.
+  Tool Calls in Small Language Models, but Not Mid-Size Ones,'' in NeurIPS 2026 Workshop on Small Language Models
+  for Agentic Systems (SLM-Agents), 2026. [Online]. Available: \url{https://openreview.net/forum?id=xWKn1Ko9dt}.
 \bibitem{singh} R.~Singh, ``Same Quantization, Different Failures: Multi-Turn Tool-Calling in Small Language Models,''
-  in \emph{NeurIPS 2026 Workshop on Small Language Models for Agentic Systems (SLM-Agents)}, 2026. [Online]. Available:
+  in NeurIPS 2026 Workshop on Small Language Models for Agentic Systems (SLM-Agents), 2026. [Online]. Available:
   \url{https://openreview.net/forum?id=HPLUJbOfnC}.
 \bibitem{ponrajan} S.~Ponrajan, M.~R. Behera, T.~S. R{\"o}gnvaldsson and P.~Tiwari, ``Right Tool, Wrong Arguments:
-  Permission Drift in Quantized Tool-Calling LLMs,'' in \emph{NeurIPS 2026 Workshop on On-Device Intelligence:
-  Foundation Models under Real-World Constraints}, 2026. [Online]. Available:
+  Permission Drift in Quantized Tool-Calling LLMs,'' in NeurIPS 2026 Workshop on On-Device Intelligence:
+  Foundation Models under Real-World Constraints, 2026. [Online]. Available:
   \url{https://openreview.net/forum?id=KSOsUTVeAe}.
 \bibitem{toolscan} S.~Kokane et al., ``ToolScan: A Benchmark for Characterizing Errors in Tool-Use LLMs,''
   arXiv:2411.13547, 2024.
 \bibitem{speakfreely} Z.~R. Tam et al., ``Let Me Speak Freely? A Study on the Impact of Format Restrictions on
-  Large Language Model Performance,'' in \emph{Proc.\ EMNLP 2024: Industry Track}, pp.~1218--1236, 2024.
+  Large Language Model Performance,'' in Proc.\ EMNLP 2024: Industry Track, pp.~1218--1236, 2024.
   arXiv:2408.02442.
 \bibitem{jsonschemabench} S.~Geng et al., ``JSONSchemaBench: A Rigorous Benchmark of Structured Outputs for Language
   Models,'' arXiv:2501.10868, 2025.
 \bibitem{chavan} A.~Chavan, ``Constrained Decoding Eliminates Structural Failures in Small LLMs but Reveals a
   Scale-Dependent Semantic Gap,'' arXiv:2609.23742, 2026.
 \bibitem{triaxialkv} H.~Shen, H.~Wu, Y.~Zhao and R.~Mullins, ``TriAxialKV: Toward Extreme Low-Precision KV-Cache
-  Quantization for Agentic Inference Tasks,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)},
+  Quantization for Agentic Inference Tasks,'' in Advances in Neural Information Processing Systems (NeurIPS),
   2026. arXiv:2605.17170.
 \bibitem{qwen3} Qwen Team, ``Qwen3 Technical Report,'' arXiv:2505.09388, 2025.
 \bibitem{llama3} Meta, ``Llama 3.2 Model Card,'' 2024. Accessed on: Dec.\ 25, 2026. [Online]. Available:\break
   \href{https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD.md}{\mbox{https://github.com/meta-llama/llama-models/blob/main/models/}\hfil\break\mbox{llama3\_2/MODEL\_CARD.md}}.
 \bibitem{llmint8} T.~Dettmers, M.~Lewis, Y.~Belkada and L.~Zettlemoyer, ``LLM.int8(): 8-bit Matrix Multiplication
-  for Transformers at Scale,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2022.
+  for Transformers at Scale,'' in Advances in Neural Information Processing Systems (NeurIPS), 2022.
   arXiv:2208.07339.
 \bibitem{qlora} T.~Dettmers, A.~Pagnoni, A.~Holtzman and L.~Zettlemoyer, ``QLoRA: Efficient Finetuning of Quantized
-  LLMs,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2023. arXiv:2305.14314.
+  LLMs,'' in Advances in Neural Information Processing Systems (NeurIPS), 2023. arXiv:2305.14314.
 \bibitem{xgrammar} Y.~Dong et al., ``XGrammar: Flexible and Efficient Structured Generation Engine for Large
-  Language Models,'' in \emph{Proc.\ Machine Learning and Systems (MLSys)}, 2025. arXiv:2411.15100.
+  Language Models,'' in Proc.\ Machine Learning and Systems (MLSys), 2025. arXiv:2411.15100.
 \bibitem{vllm} W.~Kwon, Z.~Li, S.~Zhuang, Y.~Sheng, L.~Zheng, C.~H. Yu, J.~E. Gonzalez, H.~Zhang and I.~Stoica,
-  ``Efficient Memory Management for Large Language Model Serving with PagedAttention,'' in \emph{Proc.\ 29th
-  Symposium on Operating Systems Principles (SOSP)}, 2023. arXiv:2309.06180.
+  ``Efficient Memory Management for Large Language Model Serving with PagedAttention,'' in Proc.\ 29th
+  Symposium on Operating Systems Principles (SOSP), 2023. arXiv:2309.06180.
 \bibitem{c4} C.~Raffel et al., ``Exploring the Limits of Transfer Learning with a Unified Text-to-Text
-  Transformer,'' \emph{Journal of Machine Learning Research}, vol.~21, no.~140, pp.~1--67, 2020.
+  Transformer,'' Journal of Machine Learning Research, vol.~21, no.~140, pp.~1--67, 2020.
 \bibitem{mcnemar} Q.~McNemar, ``Note on the Sampling Error of the Difference Between Correlated Proportions or
-  Percentages,'' \emph{Psychometrika}, vol.~12, no.~2, pp.~153--157, 1947.
-\bibitem{holm} S.~Holm, ``A Simple Sequentially Rejective Multiple Test Procedure,'' \emph{Scandinavian Journal of
-  Statistics}, vol.~6, no.~2, pp.~65--70, 1979.
-\bibitem{bootstrap} B.~Efron and R.~J. Tibshirani, \emph{An Introduction to the Bootstrap}. New York: Chapman \&
+  Percentages,'' Psychometrika, vol.~12, no.~2, pp.~153--157, 1947.
+\bibitem{holm} S.~Holm, ``A Simple Sequentially Rejective Multiple Test Procedure,'' Scandinavian Journal of
+  Statistics, vol.~6, no.~2, pp.~65--70, 1979.
+\bibitem{bootstrap} B.~Efron and R.~J. Tibshirani, An Introduction to the Bootstrap. New York: Chapman \&
   Hall, 1993.
 \end{thebibliography}
 
